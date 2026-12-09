@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Customize Missions | FLL Bioglow Results Tracker</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="customize.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">FLL Bioglow</p>
+          <h1>Customize Missions</h1>
+        </div>
+        <a class="ghost-button" href="index.html">Back to Tracker</a>
+      </header>
+
+      <section class="panel customize-intro">
+        <p>Load your mission list, adjust run assignments and mission details, then download a CSV to update the Missions tab in your Google Sheet.</p>
+        <p class="customize-note">Mission order is saved as row order in the CSV. The tracker displays missions in run order, then in the order shown here.</p>
+      </section>
+
+      <section class="panel customize-controls" aria-label="Load mission list">
+        <div class="field-group">
+          <label for="apiUrl">Google Apps Script web app URL</label>
+          <input id="apiUrl" type="url" autocomplete="url" placeholder="https://script.google.com/macros/s/.../exec" />
+        </div>
+        <button id="loadMissionsButton" class="primary-button" type="button">Load Missions</button>
+      </section>
+
+      <p id="customizeStatus" class="customize-status" aria-live="polite">Enter your web app URL to load missions.</p>
+
+      <section class="panel customize-table-panel" aria-label="Editable mission list">
+        <div class="customize-table-header">
+          <div>
+            <h2>Mission List</h2>
+            <p>Edit run number, order, mission name, and points. Use "N/A" for missions without a scheduled run.</p>
+          </div>
+          <button id="downloadCsvButton" class="secondary-button" type="button" disabled>Download CSV</button>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Mission ID</th>
+                <th scope="col">Run</th>
+                <th scope="col">Order</th>
+                <th scope="col">Mission name</th>
+                <th scope="col">No points</th>
+                <th scope="col">Yes points</th>
+              </tr>
+            </thead>
+            <tbody id="missionRows">
+              <tr>
+                <td class="empty-table" colspan="6">Load missions to start customizing.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <p class="customize-footer">After downloading, replace the data rows on the Missions tab in your Google Sheet. Keep the existing header row. Refresh the tracker after the sheet updates.</p>
+    </main>
+    <script src="customize.js"></script>
+  </body>
+</html>

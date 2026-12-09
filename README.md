@@ -79,16 +79,19 @@ If you are not sure how to do that, you can try
 
 # How to customize the app for your team
 
-## Update Database
-The database is the Google Sheets you imported in Step 2 during initial setup
-It has two tabs by default, Results and Missions
+## Customize missions
 
-- You usually don't need to touch the Results tab, as it is maintained by frontend script
-- For Missions tab
-  - All the missions for Bioglow has already been populated, for future seasons you'll have to populate the missions table. Feel free to submit a pull-request if you have done it.
-  - You will need to update the **Run number** column in the Mission tab, as each team plan the routes differently. (see [screenshot](screenshots/change_run_number.png))
-  - Once Missions have been modified and saved, refresh index.html on your browser directly and it will take effect.
-  - You can also modified the **Mission Name** to use your own wording (see [screenshot](screenshots/change_mission_name.png))
+The Google Sheet is the source of truth for mission details. The `Results` tab is maintained by the tracker; customize the `Missions` tab using `frontend/customize.html`.
+
+1. Open `frontend/customize.html` and enter the Apps Script web app URL configured in `frontend/app.js`.
+2. Make sure that URL belongs to an Apps Script project attached to the same spreadsheet you are editing. To find the right project, open that spreadsheet and choose **Extensions > Apps Script**. A deployment for a different spreadsheet will return its mission list instead.
+3. Click **Load Missions**. Edit run numbers, mission order, names, or points, then download the CSV.
+4. In the same Google spreadsheet, select the `Missions` tab and choose **File > Import > Upload**. Select the CSV and set **Import location** to **Replace current sheet**. The CSV includes the headers; this replaces only the `Missions` tab, not `Results`.
+5. Reload `frontend/index.html` to see the updated missions.
+
+The order field sets the order within each run. Missions assigned to `N/A` appear after numbered runs. The editor downloads a CSV; it does not write changes to the spreadsheet directly.
+
+Changing spreadsheet data does not require redeploying Apps Script. If you change Apps Script code, redeploy it and update `frontend/app.js` with the deployment URL if it changes. `frontend/app.js` is ignored by Git because it contains your project-specific URL.
 
 ## Make changes to Google App Scripts
 It's possible that you want to do a bugfix or add more features in Google App Script

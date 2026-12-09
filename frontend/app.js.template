@@ -88,7 +88,6 @@ const state = {
   results: {},
   missionTimings: {}
 };
-565656565767676
 const missionList = document.getElementById('missionList');
 const currentScoreEl = document.getElementById('currentScore');
 const completedCountEl = document.getElementById('completedCount');
