@@ -1,6 +1,7 @@
 const apiUrlInput = document.getElementById('apiUrl');
+const editKeyInput = document.getElementById('editKey');
 const loadMissionsButton = document.getElementById('loadMissionsButton');
-const downloadCsvButton = document.getElementById('downloadCsvButton');
+const saveMissionsButton = document.getElementById('saveMissionsButton');
 const customizeStatus = document.getElementById('customizeStatus');
 const missionRows = document.getElementById('missionRows');
 const apiUrlStorageKey = 'fllTrackerApiUrl';
@@ -23,6 +24,9 @@ function createMissionInput(mission, field, value, type, min) {
     input.min = String(min);
   }
   input.required = true;
+  if (field === 'order') {
+    input.step = '1';
+  }
   input.addEventListener('input', () => {
     mission[field] = type === 'number' ? input.value : input.value.trim();
   });
@@ -99,8 +103,8 @@ async function loadMissions() {
 
     window.localStorage.setItem(apiUrlStorageKey, apiUrl);
     renderMissions();
-    downloadCsvButton.disabled = false;
-    setCustomizeStatus(`Loaded ${missions.length} missions. Changes are local until you download and apply the CSV.`);
+    saveMissionsButton.disabled = false;
+    setCustomizeStatus(`Loaded ${missions.length} missions. Changes are local until you save them.`);
   } catch (error) {
     setCustomizeStatus(error.message || 'Unable to load missions. Check the URL and try again.', true);
   } finally {
@@ -108,58 +112,47 @@ async function loadMissions() {
   }
 }
 
-function getRunSortValue(value) {
-  const normalized = String(value).trim();
-  if (!normalized || normalized.toUpperCase() === 'N/A') {
-    return Number.POSITIVE_INFINITY;
-  }
-
-  const runNumber = Number(normalized);
-  return Number.isFinite(runNumber) ? runNumber : Number.POSITIVE_INFINITY;
-}
-
-function csvCell(value) {
-  const text = String(value);
-  return `"${text.replace(/"/g, '""')}"`;
-}
-
-function downloadCsv() {
+async function saveMissions() {
   const inputs = [...missionRows.querySelectorAll('input')];
   if (inputs.some((input) => !input.reportValidity())) {
     return;
   }
 
-  const orderedMissions = missions
-    .map((mission, index) => ({ mission, index }))
-    .sort((first, second) => (
-      getRunSortValue(first.mission.runNumber) - getRunSortValue(second.mission.runNumber)
-      || Number(first.mission.order) - Number(second.mission.order)
-      || first.index - second.index
-    ));
+  const apiUrl = apiUrlInput.value.trim();
+  const editKey = editKeyInput.value;
+  if (!editKey) {
+    setCustomizeStatus('Enter the private mission edit key.', true);
+    return;
+  }
 
-  const rows = [
-    ['Mission ID', 'Run number', 'Mission Name', 'No Points', 'Yes Points'],
-    ...orderedMissions.map(({ mission }) => [
-      mission.missionId,
-      mission.runNumber.trim() || 'N/A',
-      mission.missionName,
-      mission.noPoints,
-      mission.yesPoints
-    ])
-  ];
-  const csv = rows.map((row) => row.map(csvCell).join(',')).join('\r\n');
-  const downloadUrl = URL.createObjectURL(new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8' }));
-  const link = document.createElement('a');
-  link.href = downloadUrl;
-  link.download = 'missions-customized.csv';
-  document.body.appendChild(link);
-  link.click();
-  window.setTimeout(() => {
-    link.remove();
-    URL.revokeObjectURL(downloadUrl);
-  }, 0);
-  setCustomizeStatus('CSV downloaded. Replace the Missions tab data rows in your Google Sheet to apply the changes.');
+  saveMissionsButton.disabled = true;
+  setCustomizeStatus('Saving changes...');
+
+  try {
+    const response = await fetch(apiUrl, {
+      method: 'POST',
+      mode: 'cors',
+      headers: {
+        'Content-Type': 'text/plain;charset=utf-8'
+      },
+      body: JSON.stringify({
+        action: 'updateMissions',
+        missions,
+        editKey
+      })
+    });
+    const data = await response.json();
+    if (!response.ok || !data.ok) {
+      throw new Error(data.message || 'Unable to update missions.');
+    }
+
+    setCustomizeStatus(`Saved ${data.updated} missions to the Google Sheet.`);
+  } catch (error) {
+    setCustomizeStatus(error.message || 'Unable to save missions. Check the Apps Script URL.', true);
+  } finally {
+    saveMissionsButton.disabled = false;
+  }
 }
 
 loadMissionsButton.addEventListener('click', loadMissions);
-downloadCsvButton.addEventListener('click', downloadCsv);
+saveMissionsButton.addEventListener('click', saveMissions);

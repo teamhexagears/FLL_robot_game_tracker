@@ -18,14 +18,18 @@
       </header>
 
       <section class="panel customize-intro">
-        <p>Load your mission list, adjust run assignments and mission details, then download a CSV to update the Missions tab in your Google Sheet.</p>
-        <p class="customize-note">Mission order is saved as row order in the CSV. The tracker displays missions in run order, then in the order shown here.</p>
+        <p>Load your mission list, adjust run assignments and mission details, then save the changes directly to the Missions tab in your Google Sheet.</p>
+        <p class="customize-note">Mission order is saved as row order in the sheet. The tracker displays missions in run order, then in the order shown here.</p>
       </section>
 
       <section class="panel customize-controls" aria-label="Load mission list">
         <div class="field-group">
           <label for="apiUrl">Google Apps Script web app URL</label>
           <input id="apiUrl" type="url" autocomplete="url" placeholder="https://script.google.com/macros/s/.../exec" />
+        </div>
+        <div class="field-group">
+          <label for="editKey">Mission edit key</label>
+          <input id="editKey" type="password" autocomplete="off" placeholder="Private edit key" />
         </div>
         <button id="loadMissionsButton" class="primary-button" type="button">Load Missions</button>
       </section>
@@ -38,7 +42,7 @@
             <h2>Mission List</h2>
             <p>Edit run number, order, mission name, and points. Use "N/A" for missions without a scheduled run.</p>
           </div>
-          <button id="downloadCsvButton" class="secondary-button" type="button" disabled>Download CSV</button>
+          <button id="saveMissionsButton" class="secondary-button" type="button" disabled>Save to Google Sheet</button>
         </div>
         <div class="table-scroll">
           <table>
@@ -61,7 +65,7 @@
         </div>
       </section>
 
-      <p class="customize-footer">After downloading, replace the data rows on the Missions tab in your Google Sheet. Keep the existing header row. Refresh the tracker after the sheet updates.</p>
+      <p class="customize-footer">Changes update the Missions tab directly. The Results tab and the mission IDs are not changed.</p>
     </main>
     <script src="customize.js"></script>
   </body>

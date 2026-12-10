@@ -34,6 +34,14 @@ function doPost(e) {
       })).setMimeType(ContentService.MimeType.JSON);
     }
 
+    if (data.action === 'updateMissions') {
+      const updatedCount = updateMissions_(data.missions, data.editKey);
+      return ContentService.createTextOutput(JSON.stringify({
+        ok: true,
+        updated: updatedCount
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+
     const results = Array.isArray(data.results) ? data.results : [];
 
     console.log('Received payload:', JSON.stringify({ results }, null, 2));
@@ -150,6 +158,105 @@ function doPost(e) {
     return ContentService.createTextOutput(JSON.stringify({ ok: false, message: error.message }))
       .setMimeType(ContentService.MimeType.JSON);
   }
+}
+
+function updateMissions_(missions, editKey) {
+  const configuredEditKey = PropertiesService.getScriptProperties().getProperty('MISSION_EDIT_KEY');
+  if (!configuredEditKey || String(editKey || '') !== configuredEditKey) {
+    throw new Error('A valid mission edit key is required.');
+  }
+
+  if (!Array.isArray(missions) || !missions.length) {
+    throw new Error('No missions were submitted.');
+  }
+
+  const spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = spreadsheet.getSheetByName('Missions');
+  if (!sheet) {
+    throw new Error('Missions sheet not found. Please run the tracker setup first.');
+  }
+
+  const expectedHeaders = ['Mission ID', 'Run number', 'Mission Name', 'No Points', 'Yes Points'];
+  const currentHeaders = sheet.getRange(1, 1, 1, expectedHeaders.length).getDisplayValues()[0];
+  if (!expectedHeaders.every(function (header, index) { return currentHeaders[index] === header; })) {
+    throw new Error('The Missions sheet headers do not match the tracker layout.');
+  }
+
+  const existingRows = sheet.getLastRow() > 1
+    ? sheet.getRange(2, 1, sheet.getLastRow() - 1, 5).getValues()
+    : [];
+  const existingById = Object.create(null);
+  existingRows.forEach(function (row) {
+    const missionId = String(row[0] || '').trim();
+    if (missionId) {
+      existingById[missionId.toUpperCase()] = missionId;
+    }
+  });
+  const existingIds = Object.keys(existingById);
+
+  if (missions.length !== existingIds.length) {
+    throw new Error('The submitted mission count does not match the Missions sheet.');
+  }
+
+  const existingIdSet = new Set(existingIds);
+  const submittedIds = new Set();
+  const orderById = Object.create(null);
+  const orderedRows = missions
+    .map(function (mission) {
+      const missionId = String(mission && mission.missionId || '').trim().toUpperCase();
+      const runNumber = String(mission && mission.runNumber || '').trim() || 'N/A';
+      const missionName = String(mission && mission.missionName || '').trim();
+      const noPoints = Number(mission && mission.noPoints);
+      const yesPoints = Number(mission && mission.yesPoints);
+
+      if (!missionId || !existingIdSet.has(missionId)) {
+        throw new Error('Mission ID "' + missionId + '" does not exist in the Missions sheet.');
+      }
+      if (submittedIds.has(missionId)) {
+        throw new Error('Mission ID "' + missionId + '" was submitted more than once.');
+      }
+      if (!missionName || /^[=+\-@]/.test(missionName)) {
+        throw new Error('Mission "' + missionId + '" has an invalid mission name.');
+      }
+      if (!Number.isFinite(noPoints) || noPoints < 0 || !Number.isFinite(yesPoints) || yesPoints < 0) {
+        throw new Error('Mission "' + missionId + '" has invalid point values.');
+      }
+      if (!Number.isInteger(Number(mission && mission.order)) || Number(mission && mission.order) < 1) {
+        throw new Error('Mission "' + missionId + '" has an invalid order.');
+      }
+
+      submittedIds.add(missionId);
+      orderById[missionId] = Number(mission && mission.order);
+      return [existingById[missionId], runNumber, missionName, noPoints, yesPoints];
+    })
+    .sort(function (first, second) {
+      const firstRun = getRunSortValue_(first[1]);
+      const secondRun = getRunSortValue_(second[1]);
+      if (firstRun !== secondRun) {
+        return firstRun - secondRun;
+      }
+      return orderById[first[0].toUpperCase()] - orderById[second[0].toUpperCase()];
+    });
+
+  if (existingIds.some(function (missionId) { return !submittedIds.has(missionId); })) {
+    throw new Error('The submitted missions do not match the Missions sheet.');
+  }
+
+  sheet.getRange(2, 1, orderedRows.length, 5).setValues(orderedRows);
+  sheet.getRange(2, 2, orderedRows.length, 1).setNumberFormat('@');
+  sheet.getRange(2, 4, orderedRows.length, 2).setNumberFormat('0');
+  SpreadsheetApp.flush();
+  return orderedRows.length;
+}
+
+function getRunSortValue_(value) {
+  const normalized = String(value || '').trim();
+  if (!normalized || normalized.toUpperCase() === 'N/A') {
+    return Number.POSITIVE_INFINITY;
+  }
+
+  const runNumber = Number(normalized);
+  return Number.isFinite(runNumber) ? runNumber : Number.POSITIVE_INFINITY;
 }
 
 function ensureTimingHeaders_(sheet) {
