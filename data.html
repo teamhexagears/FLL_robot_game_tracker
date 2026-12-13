@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Data Tools | FLL Bioglow Results Tracker</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="dashboard.css" />
+  </head>
+  <body>
+    <main class="app-shell dashboard-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">FLL Bioglow</p>
+          <h1>Data Tools</h1>
+        </div>
+        <div class="dashboard-nav">
+          <a class="ghost-button" href="index.html">Tracker</a>
+          <a class="ghost-button" href="dashboard.html">Dashboard</a>
+          <a class="ghost-button" href="customize.html">Customize Missions</a>
+        </div>
+      </header>
+
+      <section class="panel data-tools" aria-label="Local data tools">
+        <div>
+          <h2>Import and Back Up Local Data</h2>
+          <p>Import manually exported Missions and Results CSV files, or transfer all tracker data with a JSON backup.</p>
+        </div>
+        <div class="data-tool-grid">
+          <div class="field-group">
+            <label for="missionsCsv">Missions CSV</label>
+            <input id="missionsCsv" type="file" accept=".csv,text/csv" />
+          </div>
+          <div class="field-group">
+            <label for="resultsCsv">Results CSV</label>
+            <input id="resultsCsv" type="file" accept=".csv,text/csv" />
+          </div>
+          <button id="importCsvButton" class="secondary-button" type="button">Import CSV Files</button>
+          <div class="field-group">
+            <label for="jsonBackup">JSON backup</label>
+            <input id="jsonBackup" type="file" accept=".json,application/json" />
+          </div>
+          <button id="importJsonButton" class="secondary-button" type="button">Import JSON</button>
+          <button id="exportJsonButton" class="primary-button" type="button">Export JSON Backup</button>
+        </div>
+        <p class="data-tool-warning">Imports replace the missions and runs currently stored in this browser. Export a JSON backup first if you need to preserve them.</p>
+      </section>
+
+      <p id="dataToolsStatus" class="dashboard-status" aria-live="polite">Ready to manage local data.</p>
+    </main>
+    <script src="storage.js?v=mission-catalog-20261213"></script>
+    <script src="data.js?v=local-storage-20261210"></script>
+  </body>
+</html>

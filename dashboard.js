@@ -1,11 +1,5 @@
 const runFilter = document.getElementById('runFilter');
 const dashboardStatus = document.getElementById('dashboardStatus');
-const missionsCsvInput = document.getElementById('missionsCsv');
-const resultsCsvInput = document.getElementById('resultsCsv');
-const jsonInput = document.getElementById('jsonBackup');
-const importCsvButton = document.getElementById('importCsvButton');
-const importJsonButton = document.getElementById('importJsonButton');
-const exportJsonButton = document.getElementById('exportJsonButton');
 
 const elements = {
   runCount: document.getElementById('runCount'),
@@ -91,20 +85,18 @@ function renderSummary(filteredRuns) {
 }
 
 function renderRunTable(filteredRuns) {
+  const runGroups = getRunGroups(filteredRuns);
   elements.runRows.replaceChildren();
-  if (!filteredRuns.length) {
-    elements.runRows.innerHTML = '<tr><td class="empty-table" colspan="5">No saved runs available.</td></tr>';
+  if (!runGroups.length) {
+    elements.runRows.innerHTML = '<tr><td class="empty-table" colspan="3">No run data available.</td></tr>';
     return;
   }
-  filteredRuns.slice().reverse().forEach((run) => {
-    const runNumbers = [...new Set(run.rows.map((row) => row.runNumber))].join(', ');
+  runGroups.forEach((run) => {
     const row = document.createElement('tr');
     const values = [
-      run.attemptNumber,
-      runNumbers || 'N/A',
-      run.score,
-      formatTime(run.duration),
-      run.scorePerSecond === null ? 'N/A' : run.scorePerSecond.toFixed(2)
+      run.runNumber === 'N/A' ? 'Unscheduled' : `Run ${run.runNumber}`,
+      run.averageScore.toFixed(1),
+      formatTime(run.averageDuration)
     ];
     values.forEach((value, index) => {
       const cell = document.createElement('td');
@@ -114,6 +106,55 @@ function renderRunTable(filteredRuns) {
     });
     elements.runRows.appendChild(row);
   });
+}
+
+function getRunGroups(filteredRuns) {
+  const groups = new Map();
+  filteredRuns.forEach((attempt) => {
+    const attemptGroups = new Map();
+    attempt.rows.forEach((row) => {
+      const runNumber = String(row.runNumber || 'N/A').trim().toUpperCase() === 'N/A'
+        ? 'N/A'
+        : String(row.runNumber);
+      if (!attemptGroups.has(runNumber)) attemptGroups.set(runNumber, []);
+      attemptGroups.get(runNumber).push(row);
+    });
+
+    attemptGroups.forEach((rows, runNumber) => {
+      const key = runNumber;
+      if (!groups.has(key)) groups.set(key, { runNumber, scores: [], durations: [] });
+      const group = groups.get(key);
+      group.scores.push(rows.reduce((total, row) => total + Number(row.score || 0), 0));
+      const missionIntervals = rows
+        .filter((row) => row.sincePreviousSeconds !== null && row.sincePreviousSeconds !== '')
+        .map((row) => Number(row.sincePreviousSeconds))
+        .filter((seconds) => Number.isFinite(seconds) && seconds >= 0);
+      if (missionIntervals.length === rows.length) {
+        group.durations.push(missionIntervals.reduce((total, seconds) => total + seconds, 0));
+      }
+    });
+  });
+
+  return [...groups.values()]
+    .map((group) => ({
+      ...group,
+      averageScore: average(group.scores),
+      averageDuration: group.durations.length ? average(group.durations) : null,
+      scorePerSecond: group.durations.length && average(group.durations) > 0
+        ? average(group.scores) / average(group.durations)
+        : null
+    }))
+    .sort((first, second) => {
+      if (first.runNumber === 'N/A') return 1;
+      if (second.runNumber === 'N/A') return -1;
+      return Number(first.runNumber) - Number(second.runNumber);
+    });
+}
+
+function getCompletionPercent(attempt) {
+  if (!attempt.rows.length) return null;
+  const successfulMissions = attempt.rows.filter((row) => row.result === true).length;
+  return successfulMissions / attempt.rows.length * 100;
 }
 
 function renderMissionPerformance(filteredRuns) {
@@ -169,7 +210,7 @@ function prepareCanvas(canvas) {
   return { context, width: rect.width, height: rect.height };
 }
 
-function drawAxes(context, width, height, maxValue, labels) {
+function drawAxes(context, width, height, maxValue, labels, formatValue = (value) => String(Math.round(value))) {
   const padding = { top: 20, right: 16, bottom: 42, left: 48 };
   const plotWidth = width - padding.left - padding.right;
   const plotHeight = height - padding.top - padding.bottom;
@@ -185,7 +226,7 @@ function drawAxes(context, width, height, maxValue, labels) {
     context.stroke();
     context.textAlign = 'right';
     context.textBaseline = 'middle';
-    context.fillText(String(Math.round(maxValue * (4 - index) / 4)), padding.left - 8, y);
+    context.fillText(formatValue(maxValue * (4 - index) / 4), padding.left - 8, y);
   }
   const labelStep = Math.max(1, Math.ceil(labels.length / 8));
   labels.forEach((label, index) => {
@@ -228,19 +269,19 @@ function drawLineChart(canvas, filteredRuns) {
   });
 }
 
-function drawBarChart(canvas, emptyId, values, labels, color) {
+function drawBarChart(canvas, emptyId, values, labels, color, maxValue, formatValue) {
   const empty = document.getElementById(emptyId);
   empty.classList.toggle('visible', !values.length);
   canvas.hidden = !values.length;
   if (!values.length) return;
   const { context, width, height } = prepareCanvas(canvas);
-  const maxValue = Math.max(1, ...values);
-  const plot = drawAxes(context, width, height, maxValue, labels);
+  const chartMaxValue = maxValue || Math.max(1, ...values);
+  const plot = drawAxes(context, width, height, chartMaxValue, labels, formatValue);
   const slotWidth = plot.plotWidth / values.length;
   const barWidth = Math.min(48, slotWidth * 0.62);
   context.fillStyle = color;
   values.forEach((value, index) => {
-    const barHeight = plot.plotHeight * value / maxValue;
+    const barHeight = plot.plotHeight * value / chartMaxValue;
     const x = plot.left + slotWidth * index + (slotWidth - barWidth) / 2;
     const y = plot.top + plot.plotHeight - barHeight;
     context.fillRect(x, y, barWidth, barHeight);
@@ -249,82 +290,30 @@ function drawBarChart(canvas, emptyId, values, labels, color) {
 
 function renderDashboard() {
   const filteredRuns = getFilteredRuns();
+  const runGroups = getRunGroups(filteredRuns);
   renderSummary(filteredRuns);
   renderRunTable(filteredRuns);
   renderMissionPerformance(filteredRuns);
   drawLineChart(document.getElementById('scoreTrendChart'), filteredRuns);
   drawBarChart(
-    document.getElementById('scoreByRunChart'),
-    'scoreByRunEmpty',
-    filteredRuns.map((run) => run.score),
+    document.getElementById('completionByAttemptChart'),
+    'completionByAttemptEmpty',
+    filteredRuns.map(getCompletionPercent),
     filteredRuns.map((run) => `#${run.attemptNumber}`),
-    '#1f7a4d'
+    '#1f7a4d',
+    100,
+    (value) => `${Math.round(value)}%`
   );
+  const timedRunGroups = runGroups.filter((run) => run.scorePerSecond !== null);
   drawBarChart(
-    document.getElementById('efficiencyChart'),
-    'efficiencyEmpty',
-    filteredRuns.map((run) => run.scorePerSecond || 0),
-    filteredRuns.map((run) => `#${run.attemptNumber}`),
-    '#d4972a'
+    document.getElementById('scorePerSecondByRunChart'),
+    'scorePerSecondByRunEmpty',
+    timedRunGroups.map((run) => run.scorePerSecond),
+    timedRunGroups.map((run) => run.runNumber === 'N/A' ? 'N/A' : `Run ${run.runNumber}`),
+    '#d4972a',
+    undefined,
+    (value) => value.toFixed(2)
   );
-}
-
-function readFile(file) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result));
-    reader.onerror = () => reject(new Error(`Unable to read ${file.name}.`));
-    reader.readAsText(file);
-  });
-}
-
-async function importCsv() {
-  if (!missionsCsvInput.files[0] || !resultsCsvInput.files[0]) {
-    setDashboardStatus('Select both exported Missions and Results CSV files.', true);
-    return;
-  }
-  try {
-    const [missionsCsv, resultsCsv] = await Promise.all([
-      readFile(missionsCsvInput.files[0]),
-      readFile(resultsCsvInput.files[0])
-    ]);
-    FLLStorage.importCsvFiles(missionsCsv, resultsCsv);
-    runs = getRunsFromStorage();
-    updateRunFilter();
-    renderDashboard();
-    setDashboardStatus('Imported Missions and Results CSV files.');
-  } catch (error) {
-    setDashboardStatus(error.message, true);
-  }
-}
-
-async function importJson() {
-  if (!jsonInput.files[0]) {
-    setDashboardStatus('Select a JSON backup file.', true);
-    return;
-  }
-  try {
-    FLLStorage.importJson(await readFile(jsonInput.files[0]));
-    runs = getRunsFromStorage();
-    updateRunFilter();
-    renderDashboard();
-    setDashboardStatus('Restored the JSON backup.');
-  } catch (error) {
-    setDashboardStatus(error.message, true);
-  }
-}
-
-function exportJson() {
-  try {
-    FLLStorage.downloadText(
-      FLLStorage.exportJson(),
-      `fll-tracker-backup-${new Date().toISOString().slice(0, 10)}.json`,
-      'application/json'
-    );
-    setDashboardStatus('Downloaded a JSON backup.');
-  } catch (error) {
-    setDashboardStatus(error.message, true);
-  }
 }
 
 function loadDashboard() {
@@ -334,15 +323,12 @@ function loadDashboard() {
     renderDashboard();
     setDashboardStatus(runs.length
       ? `Loaded ${runs.length} locally saved runs.`
-      : 'No saved runs yet. Import CSV files or a JSON backup.');
+      : 'No saved runs yet. Use Data Tools to import CSV files or a JSON backup.');
   } catch (error) {
     setDashboardStatus(error.message, true);
   }
 }
 
-importCsvButton.addEventListener('click', importCsv);
-importJsonButton.addEventListener('click', importJson);
-exportJsonButton.addEventListener('click', exportJson);
 runFilter.addEventListener('change', renderDashboard);
 window.addEventListener('resize', renderDashboard);
 loadDashboard();

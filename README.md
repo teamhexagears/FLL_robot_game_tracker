@@ -10,7 +10,7 @@ The app uses browser local storage. It does not use Google Sheets, Apps Script, 
 2. Open `frontend/index.html` in a browser.
 3. Use **Customize Missions** to edit mission details.
 4. Use the tracker to record a run, then select **Save Run Locally**.
-5. Open **Dashboard** to review saved runs and statistics.
+5. Open **Dashboard** to review saved runs and statistics, or **Data Tools** to import/export data.
 
 No build step or package installation is required.
 
@@ -21,7 +21,7 @@ Mission configuration and run results are stored in the current browser's local 
 - Data remains after closing the browser.
 - Data is not shared between browsers or devices.
 - Clearing browser site data removes saved tracker data.
-- Export a JSON backup from the dashboard before clearing browser data or changing devices.
+- Export a JSON backup from Data Tools before clearing browser data or changing devices.
 
 ## Customize missions
 
@@ -32,6 +32,19 @@ Open `frontend/customize.html`.
 3. Select **Save Locally**.
 
 Mission IDs cannot be changed. Saved runs keep the mission details that were active when each run was recorded.
+Run numbers accept `N/A`, `Unscheduled`, or the legacy spelling `unscheshled` (case-insensitive); either word is stored as `N/A`.
+
+The tracker updates these mission definitions and their existing saved result rows by ID:
+
+| Mission | Run | No points | Yes points |
+| --- | ---: | ---: | ---: |
+| M1A — Drone is no longer touching the mat | 3 | 0 | 20 |
+| M1B — The LiDAR map is completely flipped over, with the scan marker at least partly in the survey area | 3 | 0 | 10 |
+| M12A — Cane is completely raised, touching the tree. | 5 | 0 | 20 |
+| M12B — The support tie is around the post. | 7 | 0 | 10 |
+| M12C — Seed is collected. | 7 | 0 | 0 |
+
+When older browser data is opened, these definitions are updated while saved answers, scores, and timing are preserved. For these IDs, imports also use the mapped mission name instead of an `unknown mission` placeholder.
 
 ## Dashboard
 
@@ -43,13 +56,23 @@ Open `frontend/dashboard.html` to view:
 - Average score per second
 - Mission success rate
 - Score trend line
-- Score-by-run chart
-- Score-per-second chart
-- Saved run table
+- Mission completion percentage by attempt
+- Average score-per-second chart by run
+- Run averages table showing average score and time across attempts
 - Mission performance table
 - Run filtering
 
 The dashboard reads only the local tracker data stored in this browser.
+
+## Data tools
+
+Open `frontend/data.html` to import or back up local tracker data:
+
+- Import manually exported Missions and Results CSV files.
+- Import a JSON backup to restore or transfer data.
+- Export a JSON backup containing missions and recorded runs.
+
+Imports replace the locally stored missions and runs after validation. Export a JSON backup first if the existing local data should be retained.
 
 ## Move existing Google Sheets data
 
@@ -58,7 +81,7 @@ The app does not connect to Google Sheets. To migrate existing data:
 1. Open the existing spreadsheet.
 2. Export the `Missions` tab as `Missions.csv`.
 3. Export the `Results` tab as `Results.csv`.
-4. Open `frontend/dashboard.html`.
+4. Open `frontend/data.html`.
 5. Select both CSV files and choose **Import CSV Files**.
 
 The CSV headers must match the original tracker column names. Column order can differ:
@@ -82,18 +105,15 @@ Results:
 - `Elapsed Time (seconds)`
 - `Since Previous Mission (seconds)`
 
+Run-number fields accept `N/A`, `Unscheduled`, and `unscheshled`, regardless of capitalization. The two word forms are normalized to `N/A`.
+
 CSV import replaces the locally stored missions and runs after validation. Export a JSON backup first if the existing local data should be retained.
 
 If a Results CSV row has a blank attempt number but contains mission data, the importer carries forward the preceding attempt number. Rows with no mission ID or mission name are ignored.
 
 ## Backups and transfer
 
-On the dashboard:
-
-- **Export JSON Backup** downloads all missions and recorded runs.
-- **Import JSON** restores a previously exported backup.
-
-JSON imports replace current local data after validation.
+Use the **Data Tools** page to export or import a JSON backup. JSON imports replace current local data after validation.
 
 ## Troubleshooting
 

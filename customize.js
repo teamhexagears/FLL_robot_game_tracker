@@ -87,8 +87,8 @@ function createMissionInput(mission, field, value, type, min) {
   input.required = true;
   if (min !== undefined) input.min = String(min);
   if (field === 'runNumber') {
-    input.pattern = '(N/A|[0-9]+)';
-    input.title = 'Enter a run number or N/A.';
+    input.pattern = '(N/A|[0-9]+|[Uu][Nn][Ss][Cc][Hh][Ee][Dd][Uu][Ll][Ee][Dd]|[Uu][Nn][Ss][Cc][Hh][Ee][Ss][Hh][Ll][Ee][Dd])';
+    input.title = 'Enter a run number, N/A, Unscheduled, or unscheshled.';
   }
   input.addEventListener('input', () => {
     mission[field] = type === 'number' ? input.value : input.value.trim();

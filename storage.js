@@ -2,10 +2,12 @@
   'use strict';
 
   const STORAGE_KEY = 'fllRobotGameTrackerData';
-  const STORAGE_VERSION = 1;
+  const STORAGE_VERSION = 2;
 
   const DEFAULT_MISSIONS = [
     { missionId: 'M0', missionName: 'Does all your attachments fit in the launch area?', runNumber: 'N/A', noPoints: 0, yesPoints: 20 },
+    { missionId: 'M1A', missionName: 'Drone is no longer touching the mat', runNumber: '3', noPoints: 0, yesPoints: 20 },
+    { missionId: 'M1B', missionName: 'The LiDAR map is completely flipped over, with the scan marker at least partly in the survey area', runNumber: '3', noPoints: 0, yesPoints: 10 },
     { missionId: 'M2A', missionName: 'First seed down?', runNumber: '2', noPoints: 0, yesPoints: 10 },
     { missionId: 'M2B', missionName: 'Second seed down?', runNumber: '2', noPoints: 0, yesPoints: 10 },
     { missionId: 'M2C', missionName: 'Third seed down?', runNumber: '2', noPoints: 0, yesPoints: 10 },
@@ -27,7 +29,9 @@
     { missionId: 'M10B', missionName: 'Is spider untouched?', runNumber: 'N/A', noPoints: 0, yesPoints: 10 },
     { missionId: 'M11A', missionName: 'Root cover is down?', runNumber: '4', noPoints: 0, yesPoints: 20 },
     { missionId: 'M11B', missionName: 'Catch the seed?', runNumber: '4', noPoints: 0, yesPoints: 0 },
-    { missionId: 'M12B', missionName: 'Is the ring tie on the stick?', runNumber: '5', noPoints: 0, yesPoints: 10 },
+    { missionId: 'M12A', missionName: 'Cane is completely raised, touching the tree.', runNumber: '5', noPoints: 0, yesPoints: 20 },
+    { missionId: 'M12B', missionName: 'The support tie is around the post.', runNumber: '7', noPoints: 0, yesPoints: 10 },
+    { missionId: 'M12C', missionName: 'Seed is collected.', runNumber: '7', noPoints: 0, yesPoints: 0 },
     { missionId: 'M13', missionName: 'Is keystone species in the platform and trees up?', runNumber: '5', noPoints: 0, yesPoints: 30 },
     { missionId: 'M14A', missionName: 'Is first seed in box?', runNumber: '6', noPoints: 0, yesPoints: 5 },
     { missionId: 'M14B', missionName: 'Is second seed in box?', runNumber: '6', noPoints: 0, yesPoints: 5 },
@@ -46,6 +50,10 @@
     { missionId: 'PT4', missionName: 'Are there at least four precision tokens?', runNumber: 'N/A', noPoints: 0, yesPoints: 10 },
     { missionId: 'PT5', missionName: 'Are there at least five precision tokens?', runNumber: 'N/A', noPoints: 0, yesPoints: 15 }
   ].map((mission) => ({ ...mission }));
+  const MIGRATED_MISSION_IDS = new Set(['M1A', 'M1B', 'M12A', 'M12B', 'M12C']);
+  const MISSION_CATALOG = new Map(DEFAULT_MISSIONS
+    .filter((mission) => MIGRATED_MISSION_IDS.has(mission.missionId))
+    .map((mission) => [mission.missionId, mission]));
 
   function createEmptyData() {
     return {
@@ -57,7 +65,8 @@
 
   function normalizeRunNumber(value) {
     const normalized = String(value ?? '').trim();
-    if (!normalized || normalized.toUpperCase() === 'N/A') return 'N/A';
+    const keyword = normalized.toLowerCase();
+    if (!normalized || keyword === 'n/a' || keyword === 'unscheduled' || keyword === 'unscheshled') return 'N/A';
     if (!/^\d+$/.test(normalized)) {
       throw new Error(`Invalid run number "${normalized}".`);
     }
@@ -156,6 +165,39 @@
     };
   }
 
+  function applyMissionCatalog(data) {
+    const missionIds = new Set(data.missions.map((mission) => mission.missionId));
+    const missions = data.missions.map((mission) => {
+      const catalogMission = MISSION_CATALOG.get(mission.missionId);
+      return catalogMission ? { ...mission, ...catalogMission } : mission;
+    });
+    const additions = DEFAULT_MISSIONS
+      .filter((mission) => MIGRATED_MISSION_IDS.has(mission.missionId) && !missionIds.has(mission.missionId))
+      .map((mission) => ({ ...mission }));
+    return {
+      ...data,
+      version: STORAGE_VERSION,
+      missions: [...missions, ...additions],
+      runs: applyMissionCatalogToRuns(data.runs)
+    };
+  }
+
+  function applyMissionCatalogToRuns(runs) {
+    return runs.map((run) => ({
+      ...run,
+      rows: run.rows.map((row) => {
+        const catalogMission = MISSION_CATALOG.get(row.missionId);
+        return catalogMission
+          ? {
+            ...row,
+            missionName: catalogMission.missionName,
+            runNumber: catalogMission.runNumber
+          }
+          : row;
+      })
+    }));
+  }
+
   function toNullableNumber(value) {
     if (value === '' || value === null || value === undefined || String(value).toUpperCase() === 'N/A') {
       return null;
@@ -171,11 +213,18 @@
       writeData(data);
       return data;
     }
+    let parsed;
+    let data;
     try {
-      return normalizeData(JSON.parse(rawData));
+      parsed = JSON.parse(rawData);
+      data = normalizeData(parsed);
     } catch (error) {
       throw new Error(`Saved tracker data could not be read: ${error.message}`);
     }
+    if (Number(parsed.version || 0) < STORAGE_VERSION) {
+      return writeData(applyMissionCatalog(data));
+    }
+    return data;
   }
 
   function writeData(data) {
@@ -281,13 +330,16 @@
 
   function importMissionsCsv(text) {
     const objects = csvRowsToObjects(text, ['Mission ID', 'Run number', 'Mission Name', 'No Points', 'Yes Points']);
-    return validateMissions(objects.map((row) => ({
-      missionId: row['Mission ID'],
-      runNumber: row['Run number'],
-      missionName: row['Mission Name'],
-      noPoints: row['No Points'],
-      yesPoints: row['Yes Points']
-    })));
+    return applyMissionCatalog({
+      missions: validateMissions(objects.map((row) => ({
+        missionId: row['Mission ID'],
+        runNumber: row['Run number'],
+        missionName: row['Mission Name'],
+        noPoints: row['No Points'],
+        yesPoints: row['Yes Points']
+      }))),
+      runs: []
+    }).missions;
   }
 
   function importResultsCsv(text) {
@@ -340,7 +392,7 @@
         savedAt: '',
         rows
       }, attemptNumber - 1));
-    return runs;
+    return applyMissionCatalogToRuns(runs);
   }
 
   function importCsvFiles(missionsText, resultsText) {
@@ -362,7 +414,8 @@
     } catch (error) {
       throw new Error(`The JSON backup is invalid: ${error.message}`);
     }
-    writeData(normalizeData(parsed));
+    const data = normalizeData(parsed);
+    writeData(Number(parsed.version || 0) < STORAGE_VERSION ? applyMissionCatalog(data) : data);
   }
 
   function downloadText(text, filename, type) {
