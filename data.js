@@ -1,6 +1,5 @@
 const missionsCsvInput = document.getElementById('missionsCsv');
 const resultsCsvInput = document.getElementById('resultsCsv');
-const jsonInput = document.getElementById('jsonBackup');
 const dataToolsStatus = document.getElementById('dataToolsStatus');
 
 function setDataToolsStatus(message, isError = false) {
@@ -34,32 +33,24 @@ async function importCsv() {
   }
 }
 
-async function importJson() {
-  if (!jsonInput.files[0]) {
-    setDataToolsStatus('Select a JSON backup file.', true);
-    return;
-  }
+function downloadMissionsCsv() {
   try {
-    FLLStorage.importJson(await readFile(jsonInput.files[0]));
-    setDataToolsStatus('Restored the JSON backup.');
+    FLLStorage.downloadText(FLLStorage.exportMissionsCsv(), 'Missions.csv', 'text/csv;charset=utf-8');
+    setDataToolsStatus('Downloaded Missions.csv. Export Results.csv as well to transfer all data.');
   } catch (error) {
     setDataToolsStatus(error.message, true);
   }
 }
 
-function exportJson() {
+function downloadResultsCsv() {
   try {
-    FLLStorage.downloadText(
-      FLLStorage.exportJson(),
-      `fll-tracker-backup-${new Date().toISOString().slice(0, 10)}.json`,
-      'application/json'
-    );
-    setDataToolsStatus('Downloaded a JSON backup.');
+    FLLStorage.downloadText(FLLStorage.exportResultsCsv(), 'Results.csv', 'text/csv;charset=utf-8');
+    setDataToolsStatus('Downloaded Results.csv. Export Missions.csv as well to transfer all data.');
   } catch (error) {
     setDataToolsStatus(error.message, true);
   }
 }
 
 document.getElementById('importCsvButton').addEventListener('click', importCsv);
-document.getElementById('importJsonButton').addEventListener('click', importJson);
-document.getElementById('exportJsonButton').addEventListener('click', exportJson);
+document.getElementById('exportMissionsCsvButton').addEventListener('click', downloadMissionsCsv);
+document.getElementById('exportResultsCsvButton').addEventListener('click', downloadResultsCsv);

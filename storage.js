@@ -330,16 +330,24 @@
 
   function importMissionsCsv(text) {
     const objects = csvRowsToObjects(text, ['Mission ID', 'Run number', 'Mission Name', 'No Points', 'Yes Points']);
-    return applyMissionCatalog({
-      missions: validateMissions(objects.map((row) => ({
-        missionId: row['Mission ID'],
-        runNumber: row['Run number'],
-        missionName: row['Mission Name'],
-        noPoints: row['No Points'],
-        yesPoints: row['Yes Points']
-      }))),
-      runs: []
-    }).missions;
+    const missions = validateMissions(objects.map((row) => ({
+      missionId: row['Mission ID'],
+      runNumber: row['Run number'],
+      missionName: row['Mission Name'],
+      noPoints: row['No Points'],
+      yesPoints: row['Yes Points']
+    })));
+    const missionIds = new Set(missions.map((mission) => mission.missionId));
+    const correctedMissions = missions.map((mission) => {
+      const catalogMission = MISSION_CATALOG.get(mission.missionId);
+      return catalogMission && mission.missionName.toLowerCase() === 'unknown mission'
+        ? { ...mission, ...catalogMission }
+        : mission;
+    });
+    const additions = DEFAULT_MISSIONS
+      .filter((mission) => MIGRATED_MISSION_IDS.has(mission.missionId) && !missionIds.has(mission.missionId))
+      .map((mission) => ({ ...mission }));
+    return [...correctedMissions, ...additions];
   }
 
   function importResultsCsv(text) {
@@ -392,7 +400,19 @@
         savedAt: '',
         rows
       }, attemptNumber - 1));
-    return applyMissionCatalogToRuns(runs);
+    return runs.map((run) => ({
+      ...run,
+      rows: run.rows.map((row) => {
+        const catalogMission = MISSION_CATALOG.get(row.missionId);
+        return catalogMission && row.missionName.toLowerCase() === 'unknown mission'
+          ? {
+            ...row,
+            missionName: catalogMission.missionName,
+            runNumber: catalogMission.runNumber
+          }
+          : row;
+      })
+    }));
   }
 
   function importCsvFiles(missionsText, resultsText) {
@@ -403,19 +423,53 @@
     return data;
   }
 
-  function exportJson() {
-    return JSON.stringify(readData(), null, 2);
+  function serializeCsv(rows) {
+    return `${rows.map((row) => row.map(escapeCsvValue).join(',')).join('\r\n')}\r\n`;
   }
 
-  function importJson(text) {
-    let parsed;
-    try {
-      parsed = JSON.parse(text);
-    } catch (error) {
-      throw new Error(`The JSON backup is invalid: ${error.message}`);
-    }
-    const data = normalizeData(parsed);
-    writeData(Number(parsed.version || 0) < STORAGE_VERSION ? applyMissionCatalog(data) : data);
+  function escapeCsvValue(value) {
+    const text = value === null || value === undefined ? '' : String(value);
+    return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+  }
+
+  function exportMissionsCsv() {
+    const missions = readData().missions;
+    return serializeCsv([
+      ['Mission ID', 'Run number', 'Mission Name', 'No Points', 'Yes Points'],
+      ...missions.map((mission) => [
+        mission.missionId,
+        mission.runNumber,
+        mission.missionName,
+        mission.noPoints,
+        mission.yesPoints
+      ])
+    ]);
+  }
+
+  function exportResultsCsv() {
+    const runs = readData().runs;
+    return serializeCsv([
+      [
+        'Attempt Number',
+        'Run Number',
+        'Mission ID',
+        'Mission Name',
+        'Result',
+        'Score',
+        'Elapsed Time (seconds)',
+        'Since Previous Mission (seconds)'
+      ],
+      ...runs.flatMap((run) => run.rows.map((row) => [
+        run.attemptNumber,
+        row.runNumber,
+        row.missionId,
+        row.missionName,
+        row.result ? 'TRUE' : 'FALSE',
+        row.score,
+        row.elapsedSeconds,
+        row.sincePreviousSeconds
+      ]))
+    ]);
   }
 
   function downloadText(text, filename, type) {
@@ -439,8 +493,8 @@
     getRuns,
     addRun,
     importCsvFiles,
-    exportJson,
-    importJson,
+    exportMissionsCsv,
+    exportResultsCsv,
     downloadText
   };
 })(window);

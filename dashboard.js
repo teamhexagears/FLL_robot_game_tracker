@@ -323,7 +323,7 @@ function loadDashboard() {
     renderDashboard();
     setDashboardStatus(runs.length
       ? `Loaded ${runs.length} locally saved runs.`
-      : 'No saved runs yet. Use Data Tools to import CSV files or a JSON backup.');
+      : 'No saved runs yet. Use Data Tools to import Missions and Results CSV files.');
   } catch (error) {
     setDashboardStatus(error.message, true);
   }

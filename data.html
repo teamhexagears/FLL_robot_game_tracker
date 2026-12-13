@@ -23,8 +23,8 @@
 
       <section class="panel data-tools" aria-label="Local data tools">
         <div>
-          <h2>Import and Back Up Local Data</h2>
-          <p>Import manually exported Missions and Results CSV files, or transfer all tracker data with a JSON backup.</p>
+          <h2>Import and Export CSV Data</h2>
+          <p>Transfer missions and results between browsers using the CSV files.</p>
         </div>
         <div class="data-tool-grid">
           <div class="field-group">
@@ -36,19 +36,15 @@
             <input id="resultsCsv" type="file" accept=".csv,text/csv" />
           </div>
           <button id="importCsvButton" class="secondary-button" type="button">Import CSV Files</button>
-          <div class="field-group">
-            <label for="jsonBackup">JSON backup</label>
-            <input id="jsonBackup" type="file" accept=".json,application/json" />
-          </div>
-          <button id="importJsonButton" class="secondary-button" type="button">Import JSON</button>
-          <button id="exportJsonButton" class="primary-button" type="button">Export JSON Backup</button>
+          <button id="exportMissionsCsvButton" class="primary-button" type="button">Export Missions CSV</button>
+          <button id="exportResultsCsvButton" class="primary-button" type="button">Export Results CSV</button>
         </div>
-        <p class="data-tool-warning">Imports replace the missions and runs currently stored in this browser. Export a JSON backup first if you need to preserve them.</p>
+        <p class="data-tool-warning">Importing CSV files replaces the missions and runs currently stored in this browser. Export both CSV files first if you need to preserve them.</p>
       </section>
 
       <p id="dataToolsStatus" class="dashboard-status" aria-live="polite">Ready to manage local data.</p>
     </main>
-    <script src="storage.js?v=mission-catalog-20261213"></script>
-    <script src="data.js?v=local-storage-20261210"></script>
+    <script src="storage.js?v=csv-data-tools-20261213"></script>
+    <script src="data.js?v=csv-data-tools-20261213"></script>
   </body>
 </html>

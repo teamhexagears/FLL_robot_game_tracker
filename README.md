@@ -7,12 +7,16 @@ The app uses browser local storage. It does not use Google Sheets, Apps Script, 
 ## Run the app
 
 1. Clone or download this repository.
-2. Open `frontend/index.html` in a browser.
+2. Open `index.html` in a browser.
 3. Use **Customize Missions** to edit mission details.
 4. Use the tracker to record a run, then select **Save Run Locally**.
 5. Open **Dashboard** to review saved runs and statistics, or **Data Tools** to import/export data.
 
 No build step or package installation is required.
+
+## Publish with GitHub Pages
+
+The app pages and assets are in the repository root. In **Settings → Pages**, select **Deploy from a branch**, choose `main` and `/(root)`, then save. Do not select the old `frontend/` folder; it no longer exists.
 
 ## Browser storage
 
@@ -21,11 +25,11 @@ Mission configuration and run results are stored in the current browser's local 
 - Data remains after closing the browser.
 - Data is not shared between browsers or devices.
 - Clearing browser site data removes saved tracker data.
-- Export a JSON backup from Data Tools before clearing browser data or changing devices.
+- Export both CSV files from Data Tools before clearing browser data or changing devices.
 
 ## Customize missions
 
-Open `frontend/customize.html`.
+Open `customize.html`.
 
 1. Drag rows by their handle or use the up/down arrow keys to change mission order.
 2. Edit run number, mission name, no-points value, and yes-points value.
@@ -48,7 +52,7 @@ When older browser data is opened, these definitions are updated while saved ans
 
 ## Dashboard
 
-Open `frontend/dashboard.html` to view:
+Open `dashboard.html` to view:
 
 - Recorded run count
 - Average score
@@ -66,13 +70,12 @@ The dashboard reads only the local tracker data stored in this browser.
 
 ## Data tools
 
-Open `frontend/data.html` to import or back up local tracker data:
+Open `data.html` to import or export local tracker data:
 
-- Import manually exported Missions and Results CSV files.
-- Import a JSON backup to restore or transfer data.
-- Export a JSON backup containing missions and recorded runs.
+- Import Missions and Results CSV files.
+- Export separate `Missions.csv` and `Results.csv` files to back up or transfer data.
 
-Imports replace the locally stored missions and runs after validation. Export a JSON backup first if the existing local data should be retained.
+CSV imports replace the locally stored missions and runs after validation. Export the current CSV pair first if the existing local data should be retained.
 
 ## Move existing Google Sheets data
 
@@ -81,7 +84,7 @@ The app does not connect to Google Sheets. To migrate existing data:
 1. Open the existing spreadsheet.
 2. Export the `Missions` tab as `Missions.csv`.
 3. Export the `Results` tab as `Results.csv`.
-4. Open `frontend/data.html`.
+4. Open `data.html`.
 5. Select both CSV files and choose **Import CSV Files**.
 
 The CSV headers must match the original tracker column names. Column order can differ:
@@ -107,13 +110,13 @@ Results:
 
 Run-number fields accept `N/A`, `Unscheduled`, and `unscheshled`, regardless of capitalization. The two word forms are normalized to `N/A`.
 
-CSV import replaces the locally stored missions and runs after validation. Export a JSON backup first if the existing local data should be retained.
+CSV import replaces the locally stored missions and runs after validation. Export the current CSV pair first if the existing local data should be retained.
 
 If a Results CSV row has a blank attempt number but contains mission data, the importer carries forward the preceding attempt number. Rows with no mission ID or mission name are ignored.
 
-## Backups and transfer
+## Transfer data between browsers
 
-Use the **Data Tools** page to export or import a JSON backup. JSON imports replace current local data after validation.
+Use **Data Tools** to export both CSV files from one browser, then import those files in the other browser. CSV import replaces the destination browser's local data after validation.
 
 ## Troubleshooting
 
@@ -121,7 +124,7 @@ Use the **Data Tools** page to export or import a JSON backup. JSON imports repl
 
 - Confirm that the same browser profile and site origin are being used.
 - Check that browser storage is enabled.
-- Restore a JSON backup if the browser site data was cleared.
+- Import the last exported CSV pair if you have one. Cleared local data cannot be recovered if you did not export it.
 
 ### CSV import fails
 
@@ -139,4 +142,4 @@ Missions assigned to `N/A` do not require timing values. Other missions require 
 
 - Confirm the correct run filter is selected.
 - Check the saved run table for the source attempts.
-- Restore a known-good JSON backup if local data was changed unexpectedly.
+- Import a known-good CSV pair if local data was changed unexpectedly. Import replaces the current local data.
