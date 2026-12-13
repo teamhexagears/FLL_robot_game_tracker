@@ -11,16 +11,16 @@
       <section class="panel completion-panel" aria-labelledby="completionTitle">
         <p class="eyebrow">FLL Bioglow Results Tracker</p>
         <h1 id="completionTitle">Save complete</h1>
-        <p id="completionMessage" class="completion-message" aria-live="polite">Your results were saved to the Results sheet.</p>
+        <p id="completionMessage" class="completion-message" aria-live="polite">Your results were saved in this browser.</p>
 
         <div class="completion-details">
           <div class="completion-detail">
             <span>Mission results saved</span>
             <strong id="savedCount">Confirmed</strong>
           </div>
-          <div class="completion-detail" id="sheetRowDetail" hidden>
-            <span>Results sheet row</span>
-            <strong id="sheetRow">-</strong>
+          <div class="completion-detail" id="attemptDetail" hidden>
+            <span>Attempt</span>
+            <strong id="attemptNumber">-</strong>
           </div>
         </div>
 
@@ -30,7 +30,7 @@
     <script>
       const params = new URLSearchParams(window.location.search);
       const savedCount = Number(params.get('saved'));
-      const startRow = Number(params.get('startRow'));
+      const attemptNumber = Number(params.get('attempt'));
       const runNumbers = params.get('runs');
 
       if (Number.isFinite(savedCount) && savedCount > 0) {
@@ -38,13 +38,12 @@
       }
 
       if (runNumbers) {
-        document.getElementById('completionMessage').textContent = `Mission run number(s) ${runNumbers} from the Missions tab were saved to Results.`;
+        document.getElementById('completionMessage').textContent = `Mission run number(s) ${runNumbers} were saved locally.`;
       }
 
-      if (Number.isFinite(startRow) && startRow > 0 && Number.isFinite(savedCount) && savedCount > 0) {
-        const lastRow = startRow + savedCount - 1;
-        document.getElementById('sheetRow').textContent = startRow === lastRow ? String(startRow) : `${startRow}-${lastRow}`;
-        document.getElementById('sheetRowDetail').hidden = false;
+      if (Number.isFinite(attemptNumber) && attemptNumber > 0) {
+        document.getElementById('attemptNumber').textContent = attemptNumber;
+        document.getElementById('attemptDetail').hidden = false;
       }
     </script>
   </body>

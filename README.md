@@ -1,174 +1,122 @@
 # FLL Robot Game Tracker
 
-The FLL Bioglow Results Tracker helps teams record mission results and scores during a robot game run. It includes a 2:30 mission timer and saves run results to a Google Sheet. With the results, we can do statistics on our performance
-<img src="screenshots/app_interface.png" alt="App interface">
+A browser-only robot game tracker for recording mission answers, saving practice runs, customizing missions, and reviewing performance statistics.
 
-## Table of Contents
-* [Initial Setup](#initial-setup)
-* [Customize the app for your team](#how-to-customize-the-app-for-your-team)
-* [Future Roadmap](#future-roadmap)
+The app uses browser local storage. It does not use Google Sheets, Apps Script, a server, or an account.
 
+## Run the app
 
-# Initial Setup
-At this moment, some of the steps are manual.
-Follow these steps to set up and run the app.
+1. Clone or download this repository.
+2. Open `frontend/index.html` in a browser.
+3. Use **Customize Missions** to edit mission details.
+4. Use the tracker to record a run, then select **Save Run Locally**.
+5. Open **Dashboard** to review saved runs and statistics.
 
-## 1. Fork and clone the repository
+No build step or package installation is required.
 
-1. Go to the [repository fork page](https://github.com/teamhexagears/FLL_robot_game_tracker/fork).
-2. Clone your fork to your computer.
-  - If you don't know how to use Github, you can download the ZIP file directly(see [screenshot](screenshots/download_repo.png))
-## 2. Import the database into Google Sheets
+## Browser storage
 
-1. Login to your google account and open [Google Sheets](https://docs.google.com/spreadsheets/u/0/).
-2. Create a new **Blank Spreadsheet**.
-3. Select **File > Import > Upload**.
-4. Choose `backend\FLL Robot Game Tracker Database.xlsx` from your cloned repository.
+Mission configuration and run results are stored in the current browser's local storage.
 
-## 3. Add the Apps Script files
-
-1. In your spreadsheet, select **Extensions > Apps Script**.
-2. In the Apps Script window, create two files as "Scripts", if they do not already exist (see [screenshot](screenshots/add_file.png)):
-   - `Code.gs`
-   - `webapp.gs`
-3. Find `Code.gs` and `webapp.gs` in the [backend](backend/) directory, then copy their contents into the matching Apps Script files.
-4. Press **Ctrl+S** on each file to save.
-
-## 4. Set up the tracker
-
-1. In Apps Script, open `Code.gs` and select `setupTrackerSheet` (see [screenshot](screenshots/setup_tracker.png)).
-2. Click **Run**. 
-3. If prompted to authorize access, click **Review permissions**, then **Advanced** (see [screenshot](screenshots/trust_app.png)), then click **Go to untitled project (unsafe)** (see [screenshot](screenshots/trust_app2.png)).
-4. Scroll down and press **Continue**
-
-## 5. Configure mission editing
-
-1. In Apps Script, open **Project Settings**.
-2. Scroll to **Script Properties** and add:
-   - **Property:** `MISSION_EDIT_KEY`
-   - **Value:** a private password that only the person managing missions should know
-3. Click **Save script properties**.
-
-Keep this key private. It is required before the customization page can change the `Missions` tab.
-
-## 6. Deploy the web app
-
-1. In Google Apps Script, click **Deploy > New deployment** (see [screenshot](screenshots/deploy.png)).
-2. Select **Web app** (see [screenshot](screenshots/new_deployment.png)).
-3. Under **Who has access** dropdown menu, click **Anyone**.
-4. Click **Deploy**.
-5. Copy the web app URL and store it somewhere for later use.
-
-## 7. Configure the frontend
-
-1. Duplicate `frontend/app.js.template` and rename it to `frontend/app.js`.
-Confirm the file extension change if your computer prompts you for it.
-2. Open `frontend/app.js` in a text editor.
-3. Paste the copied URL on line 83. It should look like this:
-
-   ```js
-   const appConfig = {
-     apiUrl: 'https://script.google.com/macros/s/xxxx/exec'
-   }
-   ```
-4. Save the file
-
-> [!CAUTION]
-> Do not commit or publicly share your `apiUrl`. The `frontend/app.js` file is listed in `.gitignore` so the URL is not committed. Mission edits still require the private `MISSION_EDIT_KEY`.
-
-## 8. Run the app
-
-Open `frontend/index.html` in your browser.
-
-If you are not sure how to do that, you can try
-- Locating your file from your Folder, then drag and drop it to your web browser
-- or go to **File** > **Open** on your web browser, and navigate to `frontend/index.html`
-
-## 9. ENJOY!!!!!!!!!!!!!!!
-
-
-# How to customize the app for your team
+- Data remains after closing the browser.
+- Data is not shared between browsers or devices.
+- Clearing browser site data removes saved tracker data.
+- Export a JSON backup from the dashboard before clearing browser data or changing devices.
 
 ## Customize missions
 
-The Google Sheet is the source of truth for mission details. The `Results` tab is maintained by the tracker; customize the `Missions` tab using `frontend/customize.html`.
+Open `frontend/customize.html`.
 
-1. Open `frontend/customize.html` and enter the Apps Script web app URL configured in `frontend/app.js`.
-2. Make sure that URL belongs to an Apps Script project attached to the same spreadsheet you are editing. To find the right project, open that spreadsheet and choose **Extensions > Apps Script**. A deployment for a different spreadsheet will return its mission list instead.
-3. Enter that private key on `frontend/customize.html`, then click **Load Missions**. Edit run numbers, mission order, names, or points, then click **Save to Google Sheet**.
-4. Reload `frontend/index.html` to see the updated missions.
+1. Drag rows by their handle or use the up/down arrow keys to change mission order.
+2. Edit run number, mission name, no-points value, and yes-points value.
+3. Select **Save Locally**.
 
-The order field sets the order within each run. Missions assigned to `N/A` appear after numbered runs. The editor updates existing mission rows directly and does not change mission IDs or the `Results` tab.
+Mission IDs cannot be changed. Saved runs keep the mission details that were active when each run was recorded.
 
-Changing only spreadsheet data does not require redeploying Apps Script. After changing `backend/webapp.gs`, create a **New version** in the existing deployment and update `frontend/app.js` with the deployment URL if it changes. `frontend/app.js` is ignored by Git because it contains your project-specific URL. Keep `MISSION_EDIT_KEY` private; it is not stored in the repository or in the browser after the page closes.
+## Dashboard
 
-## Make changes to Google App Scripts
-It's possible that you want to do a bugfix or add more features in Google App Script
-Make sure following actions have been done
-1. Redeploy the Google Apps Script project as described in [Step 6](#6-deploy-the-web-app).
-2. Update `frontend/app.js` following the instructions in [Step 7](#7-configure-the-frontend).
+Open `frontend/dashboard.html` to view:
 
-# Debugging
+- Recorded run count
+- Average score
+- Average run time
+- Average score per second
+- Mission success rate
+- Score trend line
+- Score-by-run chart
+- Score-per-second chart
+- Saved run table
+- Mission performance table
+- Run filtering
 
-## The customization page shows old missions
+The dashboard reads only the local tracker data stored in this browser.
 
-1. Confirm that `frontend/app.js` contains the deployment URL for the Apps Script project attached to the spreadsheet you edited.
-2. Open that spreadsheet and choose **Extensions > Apps Script** to verify that you are using the correct project.
-3. If you changed `backend/webapp.gs`, open **Deploy > Manage deployments**, edit the deployment, choose **New version**, and deploy again.
-4. Reload `frontend/customize.html` and click **Load Missions** again.
+## Move existing Google Sheets data
 
-## The page says the edit key is invalid
+The app does not connect to Google Sheets. To migrate existing data:
 
-1. Open the Apps Script project and choose **Project Settings > Script Properties**.
-2. Confirm that `MISSION_EDIT_KEY` exists and contains the same private value entered on the customization page.
-3. If you changed the property, reload the customization page and enter the updated value.
-4. If you changed `backend/webapp.gs`, redeploy it before trying again.
+1. Open the existing spreadsheet.
+2. Export the `Missions` tab as `Missions.csv`.
+3. Export the `Results` tab as `Results.csv`.
+4. Open `frontend/dashboard.html`.
+5. Select both CSV files and choose **Import CSV Files**.
 
-## Saving changes fails
+The CSV headers must match the original tracker column names. Column order can differ:
 
-1. Confirm the deployment URL belongs to the spreadsheet containing the `Missions` tab.
-2. Confirm that the `Missions` tab has these headers in this order:
-   - `Mission ID`
-   - `Run number`
-   - `Mission Name`
-   - `No Points`
-   - `Yes Points`
-3. Confirm that the mission IDs shown in the editor still exist in the sheet and that no mission ID appears twice.
-4. Check **Apps Script > Executions** for the error message, then fix the indicated sheet or input value.
+Missions:
 
-## The tracker still shows old values
+- `Mission ID`
+- `Run number`
+- `Mission Name`
+- `No Points`
+- `Yes Points`
 
-1. Reload `frontend/index.html` with **Ctrl+F5**.
-2. Confirm the top status says **Connected to Google Sheet**.
-3. Check that the edited values appear in the spreadsheet's `Missions` tab.
-4. If the status says **Using local fallback missions**, check the Apps Script URL and browser console for a failed request.
+Results:
 
+- `Attempt Number`
+- `Run Number`
+- `Mission ID`
+- `Mission Name`
+- `Result`
+- `Score`
+- `Elapsed Time (seconds)`
+- `Since Previous Mission (seconds)`
 
+CSV import replaces the locally stored missions and runs after validation. Export a JSON backup first if the existing local data should be retained.
 
-# Future Roadmap 
-Feel free to contribute by submitting pull-requests!
+If a Results CSV row has a blank attempt number but contains mission data, the importer carries forward the preceding attempt number. Rows with no mission ID or mission name are ignored.
 
-## Simplify Initial Setup phase
+## Backups and transfer
 
-### Goals
-- Reduce manual steps during initial setup phase
+On the dashboard:
 
-## Statistical Page
+- **Export JSON Backup** downloads all missions and recorded runs.
+- **Import JSON** restores a previously exported backup.
 
-Provide a page that analyzes saved robot-game runs by mission, run number, attempt, score, completion time, and success rate.
+JSON imports replace current local data after validation.
 
-### Goals
+## Troubleshooting
 
-- Let teams identify reliable missions, unreliable missions, slow missions, and trends across practice attempts.
-- Use the existing `Results` sheet as the source of truth.
+### Saved data is missing
 
-### Metrics
+- Confirm that the same browser profile and site origin are being used.
+- Check that browser storage is enabled.
+- Restore a JSON backup if the browser site data was cleared.
 
-| Metric | Definition |
-|---|---|
-| Mission success rate | Successful results divided by recorded results for that mission |
-| Average mission score | Mean of the mission scores for one mission across recorded attempts |
-| Run success rate | Successful results divided by recorded results for each run |
-| Average time per run | Mean measured interval between each run |
-| Average run score | Average score of each run |
-| Score per second each run | Score per second can show us which run has most value |
+### CSV import fails
+
+- Confirm that both the Missions and Results CSV files are selected.
+- Confirm that each file uses the headers listed above.
+- Confirm that mission IDs are unique.
+- Confirm that result values are `TRUE` or `FALSE`.
+- Confirm that run numbers are numeric or `N/A`.
+
+### A saved run has missing timing data
+
+Missions assigned to `N/A` do not require timing values. Other missions require valid elapsed-time values. Start the timer before recording mission answers.
+
+### Dashboard values look incorrect
+
+- Confirm the correct run filter is selected.
+- Check the saved run table for the source attempts.
+- Restore a known-good JSON backup if local data was changed unexpectedly.

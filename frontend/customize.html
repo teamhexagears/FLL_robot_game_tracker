@@ -18,39 +18,32 @@
       </header>
 
       <section class="panel customize-intro">
-        <p>Load your mission list, adjust run assignments and mission details, then save the changes directly to the Missions tab in your Google Sheet.</p>
-        <p class="customize-note">Mission order is saved as row order in the sheet. The tracker displays missions in run order, then in the order shown here.</p>
+        <p>Adjust run assignments and mission details, then save them in this browser.</p>
+        <p class="customize-note">Mission order is saved as row order. The tracker displays missions by run number, then by this order.</p>
       </section>
 
-      <section class="panel customize-controls" aria-label="Load mission list">
-        <div class="field-group">
-          <label for="apiUrl">Google Apps Script web app URL</label>
-          <input id="apiUrl" type="url" autocomplete="url" placeholder="https://script.google.com/macros/s/.../exec" />
-        </div>
-        <div class="field-group">
-          <label for="editKey">Mission edit key</label>
-          <input id="editKey" type="password" autocomplete="off" placeholder="Private edit key" />
-        </div>
-        <button id="loadMissionsButton" class="primary-button" type="button">Load Missions</button>
+      <section class="panel customize-controls" aria-label="Mission controls">
+        <p>Mission settings are stored only in this browser. Export a backup from the dashboard before clearing browser data.</p>
+        <button id="loadMissionsButton" class="primary-button" type="button">Reload Missions</button>
       </section>
 
-      <p id="customizeStatus" class="customize-status" aria-live="polite">Enter your web app URL to load missions.</p>
+      <p id="customizeStatus" class="customize-status" aria-live="polite">Loading local missions...</p>
 
       <section class="panel customize-table-panel" aria-label="Editable mission list">
         <div class="customize-table-header">
           <div>
             <h2>Mission List</h2>
-            <p>Edit run number, order, mission name, and points. Use "N/A" for missions without a scheduled run.</p>
+            <p>Drag rows or use the up/down arrow keys on a row handle to reorder missions. Edit run number, name, and points as needed. Use "N/A" for missions without a scheduled run.</p>
           </div>
-          <button id="saveMissionsButton" class="secondary-button" type="button" disabled>Save to Google Sheet</button>
+          <button id="saveMissionsButton" class="secondary-button" type="button" disabled>Save Locally</button>
         </div>
         <div class="table-scroll">
           <table>
             <thead>
               <tr>
+                <th scope="col"><span class="visually-hidden">Drag to reorder</span></th>
                 <th scope="col">Mission ID</th>
                 <th scope="col">Run</th>
-                <th scope="col">Order</th>
                 <th scope="col">Mission name</th>
                 <th scope="col">No points</th>
                 <th scope="col">Yes points</th>
@@ -65,8 +58,9 @@
         </div>
       </section>
 
-      <p class="customize-footer">Changes update the Missions tab directly. The Results tab and the mission IDs are not changed.</p>
+      <p class="customize-footer">Mission IDs are unchanged. Saved runs keep their original mission details.</p>
     </main>
-    <script src="customize.js"></script>
+    <script src="storage.js?v=local-storage-20261210"></script>
+    <script src="customize.js?v=local-storage-20261210"></script>
   </body>
 </html>

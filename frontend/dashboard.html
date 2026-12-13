@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Performance Dashboard | FLL Bioglow Results Tracker</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="dashboard.css" />
+  </head>
+  <body>
+    <main class="app-shell dashboard-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">FLL Bioglow</p>
+          <h1>Performance Dashboard</h1>
+        </div>
+        <div class="dashboard-nav">
+          <a class="ghost-button" href="index.html">Tracker</a>
+          <a class="ghost-button" href="customize.html">Customize Missions</a>
+        </div>
+      </header>
+
+      <section class="panel dashboard-controls" aria-label="Dashboard controls">
+        <div class="field-group">
+          <label for="runFilter">Run</label>
+          <select id="runFilter" disabled>
+            <option value="all">All runs</option>
+          </select>
+        </div>
+      </section>
+
+      <section class="panel data-tools" aria-label="Local data tools">
+        <div>
+          <h2>Data Tools</h2>
+          <p>Import manually exported Sheets CSVs once, or transfer a JSON backup between browsers.</p>
+        </div>
+        <div class="data-tool-grid">
+          <div class="field-group">
+            <label for="missionsCsv">Missions CSV</label>
+            <input id="missionsCsv" type="file" accept=".csv,text/csv" />
+          </div>
+          <div class="field-group">
+            <label for="resultsCsv">Results CSV</label>
+            <input id="resultsCsv" type="file" accept=".csv,text/csv" />
+          </div>
+          <button id="importCsvButton" class="secondary-button" type="button">Import CSV Files</button>
+          <div class="field-group">
+            <label for="jsonBackup">JSON backup</label>
+            <input id="jsonBackup" type="file" accept=".json,application/json" />
+          </div>
+          <button id="importJsonButton" class="secondary-button" type="button">Import JSON</button>
+          <button id="exportJsonButton" class="primary-button" type="button">Export JSON Backup</button>
+        </div>
+      </section>
+
+      <p id="dashboardStatus" class="dashboard-status" aria-live="polite">Loading local data...</p>
+
+      <section class="dashboard-summary" aria-label="Performance summary">
+        <article class="summary-card">
+          <span class="summary-label">Recorded Runs</span>
+          <strong id="runCount">0</strong>
+        </article>
+        <article class="summary-card">
+          <span class="summary-label">Average Score</span>
+          <strong id="averageScore">0</strong>
+        </article>
+        <article class="summary-card">
+          <span class="summary-label">Average Time</span>
+          <strong id="averageTime">0:00</strong>
+        </article>
+        <article class="summary-card">
+          <span class="summary-label">Average Score / Second</span>
+          <strong id="averageScorePerSecond">0.00</strong>
+        </article>
+        <article class="summary-card">
+          <span class="summary-label">Mission Success</span>
+          <strong id="successRate">0%</strong>
+        </article>
+      </section>
+
+      <section class="dashboard-grid">
+        <article class="panel chart-card chart-card-wide">
+          <div class="chart-heading">
+            <div>
+              <h2>Score Trend</h2>
+              <p>Score for each recorded run</p>
+            </div>
+          </div>
+          <canvas id="scoreTrendChart" role="img" aria-label="Line chart of score by run"></canvas>
+          <p id="scoreTrendEmpty" class="chart-empty">No run data available.</p>
+        </article>
+
+        <article class="panel chart-card">
+          <div class="chart-heading">
+            <div>
+              <h2>Score by Run</h2>
+              <p>Compare total scores</p>
+            </div>
+          </div>
+          <canvas id="scoreByRunChart" role="img" aria-label="Bar chart of score by run"></canvas>
+          <p id="scoreByRunEmpty" class="chart-empty">No run data available.</p>
+        </article>
+
+        <article class="panel chart-card">
+          <div class="chart-heading">
+            <div>
+              <h2>Score / Second</h2>
+              <p>Efficiency by run</p>
+            </div>
+          </div>
+          <canvas id="efficiencyChart" role="img" aria-label="Bar chart of score per second by run"></canvas>
+          <p id="efficiencyEmpty" class="chart-empty">No run data available.</p>
+        </article>
+      </section>
+
+      <section class="panel mission-performance">
+        <div class="chart-heading">
+          <div>
+            <h2>Mission Performance</h2>
+            <p>Success rate, average score, and average completion time</p>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Mission</th>
+                <th scope="col">Attempts</th>
+                <th scope="col">Success</th>
+                <th scope="col">Average Score</th>
+                <th scope="col">Average Time</th>
+              </tr>
+            </thead>
+            <tbody id="missionPerformanceRows">
+              <tr><td class="empty-table" colspan="5">Load results to see mission performance.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel run-performance">
+        <div class="chart-heading">
+          <div>
+            <h2>Saved Runs</h2>
+            <p>Attempts stored in this browser</p>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Attempt</th>
+                <th scope="col">Run</th>
+                <th scope="col">Score</th>
+                <th scope="col">Time</th>
+                <th scope="col">Score / Second</th>
+              </tr>
+            </thead>
+            <tbody id="runPerformanceRows">
+              <tr><td class="empty-table" colspan="5">No saved runs available.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+    <script src="storage.js?v=local-storage-20261210"></script>
+    <script src="dashboard.js?v=local-storage-20261210"></script>
+  </body>
+</html>
