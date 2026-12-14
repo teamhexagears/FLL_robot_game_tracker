@@ -59,9 +59,9 @@ Open `dashboard.html` to view:
 - Average run time
 - Average score per second
 - Mission success rate
-- Score trend line
-- Mission completion percentage by attempt
-- Average score-per-second chart by run
+- Score trend showing total score per attempt
+- Mission completion with a separate color-coded line for each run across attempts (Unscheduled is black)
+- Score-per-second bar chart by attempt
 - Run averages table showing average score and time across attempts
 - Mission performance table
 - Run filtering

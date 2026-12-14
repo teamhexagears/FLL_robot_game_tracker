@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Performance Dashboard | FLL Bioglow Results Tracker</title>
     <link rel="stylesheet" href="styles.css" />
-    <link rel="stylesheet" href="dashboard.css" />
+    <link rel="stylesheet" href="dashboard.css?v=dashboard-chart-rows-20261213" />
   </head>
   <body>
     <main class="app-shell dashboard-shell">
@@ -60,10 +60,10 @@
           <div class="chart-heading">
             <div>
               <h2>Score Trend</h2>
-              <p>Score for each recorded run</p>
+              <p>Total score for each attempt</p>
             </div>
           </div>
-          <canvas id="scoreTrendChart" role="img" aria-label="Line chart of score by run"></canvas>
+          <canvas id="scoreTrendChart" role="img" aria-label="Line chart of total score by attempt"></canvas>
           <p id="scoreTrendEmpty" class="chart-empty">No run data available.</p>
         </article>
 
@@ -71,22 +71,23 @@
           <div class="chart-heading">
             <div>
               <h2>Completion by Attempt</h2>
-              <p>Percentage of recorded mission results completed</p>
+              <p>Completed percentage for each run, across attempts</p>
             </div>
           </div>
-          <canvas id="completionByAttemptChart" role="img" aria-label="Bar chart of mission completion percentage by attempt"></canvas>
+          <canvas id="completionByAttemptChart" role="img" aria-label="Line chart of completion percentages by run across attempts"></canvas>
+          <div id="completionLegend" class="chart-legend" aria-label="Completion chart legend" hidden></div>
           <p id="completionByAttemptEmpty" class="chart-empty">No run data available.</p>
         </article>
 
         <article class="panel chart-card">
           <div class="chart-heading">
             <div>
-              <h2>Average Score / Second by Run</h2>
-              <p>Average score divided by average recorded time</p>
+              <h2>Score per Second by Attempt</h2>
+              <p>Total score divided by recorded time for each attempt</p>
             </div>
           </div>
-          <canvas id="scorePerSecondByRunChart" role="img" aria-label="Bar chart of average score per second by run"></canvas>
-          <p id="scorePerSecondByRunEmpty" class="chart-empty">No run data available.</p>
+          <canvas id="scorePerSecondByAttemptChart" role="img" aria-label="Bar chart of score per second by attempt"></canvas>
+          <p id="scorePerSecondByAttemptEmpty" class="chart-empty">No timed attempt data available.</p>
         </article>
       </section>
 
@@ -140,6 +141,6 @@
 
     </main>
     <script src="storage.js?v=csv-data-tools-20261213"></script>
-    <script src="dashboard.js?v=csv-data-tools-20261213"></script>
+    <script src="dashboard.js?v=dashboard-run-lines-v4-20261213"></script>
   </body>
 </html>

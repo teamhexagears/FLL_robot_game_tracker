@@ -1,5 +1,6 @@
 const runFilter = document.getElementById('runFilter');
 const dashboardStatus = document.getElementById('dashboardStatus');
+const RUN_CHART_COLORS = ['#d64545', '#e68622', '#d2a52c', '#288a5b', '#3478b8', '#865bb0', '#8c564b'];
 
 const elements = {
   runCount: document.getElementById('runCount'),
@@ -84,6 +85,12 @@ function renderSummary(filteredRuns) {
   elements.successRate.textContent = rows.length ? `${Math.round(successCount / rows.length * 100)}%` : '0%';
 }
 
+function getRunNumber(row) {
+  return String(row.runNumber || 'N/A').trim().toUpperCase() === 'N/A'
+    ? 'N/A'
+    : String(row.runNumber);
+}
+
 function renderRunTable(filteredRuns) {
   const runGroups = getRunGroups(filteredRuns);
   elements.runRows.replaceChildren();
@@ -113,9 +120,7 @@ function getRunGroups(filteredRuns) {
   filteredRuns.forEach((attempt) => {
     const attemptGroups = new Map();
     attempt.rows.forEach((row) => {
-      const runNumber = String(row.runNumber || 'N/A').trim().toUpperCase() === 'N/A'
-        ? 'N/A'
-        : String(row.runNumber);
+      const runNumber = getRunNumber(row);
       if (!attemptGroups.has(runNumber)) attemptGroups.set(runNumber, []);
       attemptGroups.get(runNumber).push(row);
     });
@@ -149,12 +154,6 @@ function getRunGroups(filteredRuns) {
       if (second.runNumber === 'N/A') return -1;
       return Number(first.runNumber) - Number(second.runNumber);
     });
-}
-
-function getCompletionPercent(attempt) {
-  if (!attempt.rows.length) return null;
-  const successfulMissions = attempt.rows.filter((row) => row.result === true).length;
-  return successfulMissions / attempt.rows.length * 100;
 }
 
 function renderMissionPerformance(filteredRuns) {
@@ -239,33 +238,70 @@ function drawAxes(context, width, height, maxValue, labels, formatValue = (value
   return { ...padding, plotWidth, plotHeight };
 }
 
-function drawLineChart(canvas, filteredRuns) {
-  const empty = document.getElementById('scoreTrendEmpty');
-  empty.classList.toggle('visible', !filteredRuns.length);
-  canvas.hidden = !filteredRuns.length;
-  if (!filteredRuns.length) return;
-  const { context, width, height } = prepareCanvas(canvas);
-  const values = filteredRuns.map((run) => run.score);
-  const maxValue = Math.max(10, ...values);
-  const labels = filteredRuns.map((run) => `#${run.attemptNumber}`);
-  const plot = drawAxes(context, width, height, maxValue, labels);
-  context.strokeStyle = '#1f7a4d';
-  context.fillStyle = '#1f7a4d';
-  context.lineWidth = 3;
-  context.beginPath();
-  values.forEach((value, index) => {
-    const x = plot.left + plot.plotWidth * (filteredRuns.length === 1 ? 0.5 : index / (filteredRuns.length - 1));
-    const y = plot.top + plot.plotHeight * (1 - value / maxValue);
-    if (index === 0) context.moveTo(x, y);
-    else context.lineTo(x, y);
+function getRunSeries(filteredRuns, getValue) {
+  const runNumbers = [...new Set(filteredRuns.flatMap((attempt) => attempt.rows.map(getRunNumber)))]
+    .sort((first, second) => {
+      if (first === 'N/A') return 1;
+      if (second === 'N/A') return -1;
+      return Number(first) - Number(second);
+    });
+
+  return runNumbers.map((runNumber, index) => ({
+    label: runNumber === 'N/A' ? 'Unscheduled' : `Run ${runNumber}`,
+    color: runNumber === 'N/A'
+      ? '#000000'
+      : RUN_CHART_COLORS[index % RUN_CHART_COLORS.length],
+    values: filteredRuns.map((attempt) => getValue(attempt.rows
+      .filter((row) => getRunNumber(row) === runNumber)))
+  }));
+}
+
+function renderChartLegend(legendId, series) {
+  const legend = document.getElementById(legendId);
+  legend.replaceChildren();
+  series.forEach((line) => {
+    const item = document.createElement('span');
+    item.className = 'chart-legend-item';
+    const swatch = document.createElement('span');
+    swatch.className = 'chart-legend-swatch';
+    swatch.style.backgroundColor = line.color;
+    swatch.setAttribute('aria-hidden', 'true');
+    const label = document.createElement('span');
+    label.textContent = line.label;
+    item.append(swatch, label);
+    legend.appendChild(item);
   });
-  context.stroke();
-  values.forEach((value, index) => {
-    const x = plot.left + plot.plotWidth * (filteredRuns.length === 1 ? 0.5 : index / (filteredRuns.length - 1));
-    const y = plot.top + plot.plotHeight * (1 - value / maxValue);
+  legend.hidden = !series.length;
+}
+
+function drawLineChart(canvas, emptyId, labels, series, maxValue, formatValue) {
+  const empty = document.getElementById(emptyId);
+  const visibleSeries = series.filter((line) => line.values.length);
+  empty.classList.toggle('visible', !visibleSeries.length);
+  canvas.hidden = !visibleSeries.length;
+  if (!visibleSeries.length) return;
+  const { context, width, height } = prepareCanvas(canvas);
+  const chartMaxValue = maxValue || Math.max(1, ...visibleSeries.flatMap((line) => line.values));
+  const plot = drawAxes(context, width, height, chartMaxValue, labels, formatValue);
+  visibleSeries.forEach((line) => {
+    context.strokeStyle = line.color;
+    context.fillStyle = line.color;
+    context.lineWidth = 3;
     context.beginPath();
-    context.arc(x, y, 4, 0, Math.PI * 2);
-    context.fill();
+    line.values.forEach((value, index) => {
+      const x = plot.left + plot.plotWidth * (labels.length === 1 ? 0.5 : index / (labels.length - 1));
+      const y = plot.top + plot.plotHeight * (1 - value / chartMaxValue);
+      if (index === 0) context.moveTo(x, y);
+      else context.lineTo(x, y);
+    });
+    context.stroke();
+    line.values.forEach((value, index) => {
+      const x = plot.left + plot.plotWidth * (labels.length === 1 ? 0.5 : index / (labels.length - 1));
+      const y = plot.top + plot.plotHeight * (1 - value / chartMaxValue);
+      context.beginPath();
+      context.arc(x, y, 4, 0, Math.PI * 2);
+      context.fill();
+    });
   });
 }
 
@@ -294,22 +330,37 @@ function renderDashboard() {
   renderSummary(filteredRuns);
   renderRunTable(filteredRuns);
   renderMissionPerformance(filteredRuns);
-  drawLineChart(document.getElementById('scoreTrendChart'), filteredRuns);
-  drawBarChart(
+  const attemptLabels = filteredRuns.map((run) => `#${run.attemptNumber}`);
+  const totalScoreSeries = [{
+    color: '#1f7a4d',
+    values: filteredRuns.map((run) => run.score)
+  }];
+  const completionSeries = getRunSeries(filteredRuns, (rows) => (
+    rows.length ? rows.filter((row) => row.result === true).length / rows.length * 100 : 0
+  ));
+  renderChartLegend('completionLegend', completionSeries);
+  drawLineChart(
+    document.getElementById('scoreTrendChart'),
+    'scoreTrendEmpty',
+    attemptLabels,
+    totalScoreSeries,
+    Math.max(10, ...filteredRuns.map((run) => run.score)),
+    (value) => String(Math.round(value))
+  );
+  drawLineChart(
     document.getElementById('completionByAttemptChart'),
     'completionByAttemptEmpty',
-    filteredRuns.map(getCompletionPercent),
-    filteredRuns.map((run) => `#${run.attemptNumber}`),
-    '#1f7a4d',
+    attemptLabels,
+    completionSeries,
     100,
     (value) => `${Math.round(value)}%`
   );
-  const timedRunGroups = runGroups.filter((run) => run.scorePerSecond !== null);
+  const efficientAttempts = filteredRuns.filter((run) => run.scorePerSecond !== null);
   drawBarChart(
-    document.getElementById('scorePerSecondByRunChart'),
-    'scorePerSecondByRunEmpty',
-    timedRunGroups.map((run) => run.scorePerSecond),
-    timedRunGroups.map((run) => run.runNumber === 'N/A' ? 'N/A' : `Run ${run.runNumber}`),
+    document.getElementById('scorePerSecondByAttemptChart'),
+    'scorePerSecondByAttemptEmpty',
+    efficientAttempts.map((run) => run.scorePerSecond),
+    efficientAttempts.map((run) => `#${run.attemptNumber}`),
     '#d4972a',
     undefined,
     (value) => value.toFixed(2)
