@@ -16,7 +16,11 @@ No build step or package installation is required.
 
 ## Publish with GitHub Pages
 
-The app pages and assets are in the repository root. In **Settings → Pages**, select **Deploy from a branch**, choose `main` and `/(root)`, then save. Do not select the old `frontend/` folder; it no longer exists.
+The app pages and assets are in the repository root. Push the changes to `main`, then in **Settings → Pages**, set **Source** to **GitHub Actions**. Do not select the old `frontend/` folder; it no longer exists.
+
+When a change is pushed to `main`, the included workflow publishes the repository root. The public URL will be:
+
+`https://teamhexagears.github.io/FLL_robot_game_tracker/`
 
 ## Browser storage
 
