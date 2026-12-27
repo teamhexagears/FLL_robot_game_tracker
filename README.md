@@ -65,6 +65,8 @@ Open `dashboard.html` to view:
 - Run averages table showing average score and time across attempts
 - Mission performance table
 - Run filtering
+- A dedicated Results Sheet that mirrors the exported Results CSV
+- An Attempt × Mission matrix with ✓, X, and — result symbols
 
 The dashboard reads only the local tracker data stored in this browser.
 

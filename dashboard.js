@@ -9,10 +9,13 @@ const elements = {
   averageScorePerSecond: document.getElementById('averageScorePerSecond'),
   successRate: document.getElementById('successRate'),
   missionRows: document.getElementById('missionPerformanceRows'),
-  runRows: document.getElementById('runPerformanceRows')
+  runRows: document.getElementById('runPerformanceRows'),
+  matrixHeader: document.getElementById('resultMatrixHeader'),
+  matrixRows: document.getElementById('resultMatrixRows')
 };
 
 let runs = [];
+let completionHoverIndex = null;
 
 function setDashboardStatus(message, isError = false) {
   dashboardStatus.textContent = message;
@@ -198,6 +201,51 @@ function renderMissionPerformance(filteredRuns) {
   });
 }
 
+function renderResultMatrix(filteredRuns) {
+  const missions = FLLStorage.getMissions()
+    .map((mission) => ({ missionId: mission.missionId }));
+  elements.matrixHeader.replaceChildren();
+  ['Missions', ...missions.map((mission) => mission.missionId)].forEach((label) => {
+    const header = document.createElement('th');
+    header.scope = 'col';
+    header.textContent = label;
+    elements.matrixHeader.appendChild(header);
+  });
+
+  elements.matrixRows.replaceChildren();
+  if (!filteredRuns.length) {
+    const row = document.createElement('tr');
+    row.innerHTML = `<td class="empty-table" colspan="${missions.length + 1}">No run data available.</td>`;
+    elements.matrixRows.appendChild(row);
+    return;
+  }
+
+  filteredRuns.forEach((attempt) => {
+    const resultsByMission = new Map(attempt.rows.map((row) => [row.missionId, row]));
+    const row = document.createElement('tr');
+    const attemptCell = document.createElement('th');
+    attemptCell.scope = 'row';
+    attemptCell.textContent = `Attempt ${attempt.attemptNumber}`;
+    row.appendChild(attemptCell);
+    missions.forEach((mission) => {
+      const cell = document.createElement('td');
+      const result = resultsByMission.get(mission.missionId);
+      if (!result) {
+        cell.textContent = '—';
+        cell.className = 'matrix-missing';
+      } else if (result.result === true) {
+        cell.textContent = '✓';
+        cell.className = 'matrix-success';
+      } else {
+        cell.textContent = 'X';
+        cell.className = 'matrix-false';
+      }
+      row.appendChild(cell);
+    });
+    elements.matrixRows.appendChild(row);
+  });
+}
+
 function prepareCanvas(canvas) {
   const rect = canvas.getBoundingClientRect();
   const pixelRatio = window.devicePixelRatio || 1;
@@ -259,7 +307,7 @@ function getRunSeries(filteredRuns, getValue) {
 function renderChartLegend(legendId, series) {
   const legend = document.getElementById(legendId);
   legend.replaceChildren();
-  series.forEach((line) => {
+  series.forEach((line, seriesIndex) => {
     const item = document.createElement('span');
     item.className = 'chart-legend-item';
     const swatch = document.createElement('span');
@@ -269,12 +317,30 @@ function renderChartLegend(legendId, series) {
     const label = document.createElement('span');
     label.textContent = line.label;
     item.append(swatch, label);
+    if (legendId === 'completionLegend') {
+      item.addEventListener('mouseenter', () => {
+        completionHoverIndex = seriesIndex;
+        const canvas = document.getElementById('completionByAttemptChart');
+        const data = canvas.completionHoverData;
+        if (data) {
+          drawLineChart(canvas, data.emptyId, data.labels, data.series, data.maxValue, data.formatValue, seriesIndex);
+        }
+      });
+      item.addEventListener('mouseleave', () => {
+        completionHoverIndex = null;
+        const canvas = document.getElementById('completionByAttemptChart');
+        const data = canvas.completionHoverData;
+        if (data) {
+          drawLineChart(canvas, data.emptyId, data.labels, data.series, data.maxValue, data.formatValue, null);
+        }
+      });
+    }
     legend.appendChild(item);
   });
   legend.hidden = !series.length;
 }
 
-function drawLineChart(canvas, emptyId, labels, series, maxValue, formatValue) {
+function drawLineChart(canvas, emptyId, labels, series, maxValue, formatValue, highlightedIndex = null) {
   const empty = document.getElementById(emptyId);
   const visibleSeries = series.filter((line) => line.values.length);
   empty.classList.toggle('visible', !visibleSeries.length);
@@ -283,10 +349,13 @@ function drawLineChart(canvas, emptyId, labels, series, maxValue, formatValue) {
   const { context, width, height } = prepareCanvas(canvas);
   const chartMaxValue = maxValue || Math.max(1, ...visibleSeries.flatMap((line) => line.values));
   const plot = drawAxes(context, width, height, chartMaxValue, labels, formatValue);
-  visibleSeries.forEach((line) => {
+  const hitboxes = [];
+  visibleSeries.forEach((line, seriesIndex) => {
+    const isHighlighted = highlightedIndex === null || highlightedIndex === seriesIndex;
+    context.globalAlpha = isHighlighted ? 1 : 0.18;
     context.strokeStyle = line.color;
     context.fillStyle = line.color;
-    context.lineWidth = 3;
+    context.lineWidth = highlightedIndex === seriesIndex ? 5 : 3;
     context.beginPath();
     line.values.forEach((value, index) => {
       const x = plot.left + plot.plotWidth * (labels.length === 1 ? 0.5 : index / (labels.length - 1));
@@ -301,8 +370,12 @@ function drawLineChart(canvas, emptyId, labels, series, maxValue, formatValue) {
       context.beginPath();
       context.arc(x, y, 4, 0, Math.PI * 2);
       context.fill();
+      hitboxes.push({ x, y, seriesIndex });
     });
   });
+  context.globalAlpha = 1;
+  canvas.completionHitboxes = hitboxes;
+  canvas.completionPointCount = labels.length;
 }
 
 function drawBarChart(canvas, emptyId, values, labels, color, maxValue, formatValue) {
@@ -324,12 +397,47 @@ function drawBarChart(canvas, emptyId, values, labels, color, maxValue, formatVa
   });
 }
 
+function setupCompletionHover(canvas, emptyId, labels, series, maxValue, formatValue) {
+  canvas.completionHoverData = { emptyId, labels, series, maxValue, formatValue };
+  if (!canvas.completionHoverAttached) {
+    canvas.completionHoverAttached = true;
+    canvas.addEventListener('mousemove', (event) => {
+      if (canvas.hidden) return;
+      const rect = canvas.getBoundingClientRect();
+      const x = event.clientX - rect.left;
+      const y = event.clientY - rect.top;
+      let nearestIndex = null;
+      let nearestDistance = 18;
+      canvas.completionHitboxes.forEach((point) => {
+        const distance = Math.hypot(point.x - x, point.y - y);
+        if (distance < nearestDistance) {
+          nearestDistance = distance;
+          nearestIndex = point.seriesIndex;
+        }
+      });
+      if (nearestIndex !== completionHoverIndex) {
+        completionHoverIndex = nearestIndex;
+        const data = canvas.completionHoverData;
+        drawLineChart(canvas, data.emptyId, data.labels, data.series, data.maxValue, data.formatValue, completionHoverIndex);
+      }
+    });
+    canvas.addEventListener('mouseleave', () => {
+      if (completionHoverIndex !== null) {
+        completionHoverIndex = null;
+        const data = canvas.completionHoverData;
+        drawLineChart(canvas, data.emptyId, data.labels, data.series, data.maxValue, data.formatValue, null);
+      }
+    });
+  }
+}
+
 function renderDashboard() {
   const filteredRuns = getFilteredRuns();
   const runGroups = getRunGroups(filteredRuns);
   renderSummary(filteredRuns);
   renderRunTable(filteredRuns);
   renderMissionPerformance(filteredRuns);
+  renderResultMatrix(filteredRuns);
   const attemptLabels = filteredRuns.map((run) => `#${run.attemptNumber}`);
   const totalScoreSeries = [{
     color: '#1f7a4d',
@@ -348,6 +456,15 @@ function renderDashboard() {
     (value) => String(Math.round(value))
   );
   drawLineChart(
+    document.getElementById('completionByAttemptChart'),
+    'completionByAttemptEmpty',
+    attemptLabels,
+    completionSeries,
+    100,
+    (value) => `${Math.round(value)}%`,
+    completionHoverIndex
+  );
+  setupCompletionHover(
     document.getElementById('completionByAttemptChart'),
     'completionByAttemptEmpty',
     attemptLabels,

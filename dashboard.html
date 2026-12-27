@@ -17,6 +17,7 @@
         <div class="dashboard-nav">
           <a class="ghost-button" href="index.html">Tracker</a>
           <a class="ghost-button" href="customize.html">Customize Missions</a>
+          <a class="ghost-button" href="results.html">Results Sheet</a>
           <a class="ghost-button" href="data.html">Data Tools</a>
         </div>
       </header>
@@ -125,7 +126,7 @@
           <table>
             <thead>
               <tr>
-                <th scope="col">Mission</th>
+                <th scope="col">Missions</th>
                 <th scope="col">Attempts</th>
                 <th scope="col">Success</th>
                 <th scope="col">Average Score</th>
@@ -139,8 +140,29 @@
         </div>
       </section>
 
+      <section class="panel result-matrix-panel" aria-label="Attempt and mission result matrix">
+        <div class="chart-heading">
+          <div>
+            <h2>Attempt Results Matrix</h2>
+            <p>✓ = completed successfully, X = unsuccessful, — = mission not in the attempt</p>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="result-matrix">
+            <thead>
+              <tr id="resultMatrixHeader">
+                <th scope="col">Mission</th>
+              </tr>
+            </thead>
+            <tbody id="resultMatrixRows">
+              <tr><td class="empty-table" colspan="1">No run data available.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
     </main>
     <script src="storage.js?v=csv-data-tools-20261213"></script>
-    <script src="dashboard.js?v=dashboard-run-lines-v4-20261213"></script>
+    <script src="dashboard.js?v=dashboard-results-legend-20261227"></script>
   </body>
 </html>

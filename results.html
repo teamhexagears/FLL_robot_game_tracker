@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Results Sheet | FLL Bioglow Results Tracker</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="dashboard.css?v=results-sheet-20261227" />
+  </head>
+  <body>
+    <main class="app-shell dashboard-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">FLL Bioglow</p>
+          <h1>Results Sheet</h1>
+        </div>
+        <div class="dashboard-nav">
+          <a class="ghost-button" href="index.html">Tracker</a>
+          <a class="ghost-button" href="dashboard.html">Dashboard</a>
+          <a class="ghost-button" href="customize.html">Customize Missions</a>
+          <a class="ghost-button" href="data.html">Data Tools</a>
+        </div>
+      </header>
+
+      <section class="panel results-sheet-panel" aria-label="Actual results sheet">
+        <div class="chart-heading">
+          <div>
+            <h2>Exported Results Table</h2>
+            <p>These rows match the Results CSV export columns and values.</p>
+          </div>
+          <button id="downloadResultsButton" class="secondary-button" type="button">Download Results CSV</button>
+        </div>
+        <p id="resultsSheetStatus" class="dashboard-status" aria-live="polite">Loading saved results...</p>
+        <div class="table-scroll">
+          <table class="results-sheet-table">
+            <thead>
+              <tr>
+                <th scope="col">Attempt Number</th>
+                <th scope="col">Run Number</th>
+                <th scope="col">Mission ID</th>
+                <th scope="col">Mission Name</th>
+                <th scope="col">Result</th>
+                <th scope="col">Score</th>
+                <th scope="col">Elapsed Time (seconds)</th>
+                <th scope="col">Since Previous Mission (seconds)</th>
+              </tr>
+            </thead>
+            <tbody id="resultsSheetRows">
+              <tr><td class="empty-table" colspan="8">Loading results...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+    <script src="storage.js?v=csv-data-tools-20261213"></script>
+    <script src="results.js?v=results-sheet-newest-first-20261227"></script>
+  </body>
+</html>

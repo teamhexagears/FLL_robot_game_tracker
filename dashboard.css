@@ -232,6 +232,58 @@ th {
   color: var(--muted);
 }
 
+.result-matrix-panel {
+  margin-top: 18px;
+  padding: 20px;
+}
+
+.results-sheet-panel {
+  padding: 20px;
+}
+
+.results-sheet-table th,
+.results-sheet-table td {
+  min-width: 140px;
+  white-space: nowrap;
+}
+
+.results-sheet-table th:nth-child(4),
+.results-sheet-table td:nth-child(4) {
+  min-width: 260px;
+  white-space: normal;
+}
+
+.result-matrix th,
+.result-matrix td {
+  min-width: 72px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.result-matrix th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  min-width: 120px;
+  background: var(--panel);
+  color: var(--text);
+  text-align: left;
+}
+
+.matrix-success {
+  color: #1f7a4d;
+  font-weight: 800;
+}
+
+.matrix-false {
+  color: #b23a3a;
+  font-weight: 800;
+}
+
+.matrix-missing {
+  color: var(--muted);
+}
+
 @media (max-width: 900px) {
   .dashboard-summary {
     grid-template-columns: repeat(2, minmax(0, 1fr));
