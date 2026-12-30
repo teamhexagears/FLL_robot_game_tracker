@@ -45,7 +45,7 @@ Start-Process .\index.html
 
 Open `index.html`.
 
-- Complete mission answers for the current run.
+- Complete the mission checklist for the current run.
 - Use the timer to record elapsed mission time.
 - Review the current score and completed mission count.
 - Select **Save Run Locally** when the attempt is finished.
@@ -56,7 +56,8 @@ Open `index.html`.
 
 Open `customize.html`.
 
-- Drag mission rows or use the row config button to reorder missions.
+- Drag mission rows or use the row config button 
+![Config Button screenshot](screenshots/config_button.png) to reorder missions.
 - Edit each mission's run number, mission name, no-points value, and yes-points value.
 - Select **Save Locally** to apply the changes.
 - Use `N/A` for missions that do not have a scheduled run.
