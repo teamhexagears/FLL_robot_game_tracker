@@ -4,13 +4,24 @@ A browser-only FLL robot game tracker with mission tracking, saved runs, mission
 
 ![Tracker screenshot](screenshots/app_interface.png)
 
+## Setup for users
+
+1. Download the repository:
+   - Open the repository page on GitHub.
+   - Select **Code**.
+   - Select **Download ZIP**.
+2. Extract the downloaded ZIP file.
+3. Open the extracted folder.
+4. Double-click `index.html`.
+5. The tracker should open in your browser.
+
+You do not need to install a program or run a build step.
+
 ## Run the app
 
-1. Open `index.html` in a browser.
-2. Select mission results and use the timer as needed.
-3. Select **Save Run Locally** to save the current attempt.
-
-No installation required.
+1. Select mission results and use the timer as needed.
+2. Select **Save Run Locally** to save the current attempt.
+3. Use the links at the top of the page to open the other app pages.
 
 ## Tracker
 
