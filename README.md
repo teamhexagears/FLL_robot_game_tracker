@@ -39,7 +39,7 @@ Start-Process .\index.html
 
 1. Select mission results and use the timer as needed.
 2. Select **Save Run Locally** to save the current attempt.
-3. Use the links at the top of the page to open the other app pages.
+3. Use the links at the top of the page (dashboard, tracker, results sheet, data tools, customize missions) to open the other app pages.
 
 ## Tracker
 
@@ -56,14 +56,14 @@ Open `index.html`.
 
 Open `customize.html`.
 
-- Drag mission rows or use the row handle's arrow keys to reorder missions.
+- Drag mission rows or use the row config button to reorder missions.
 - Edit each mission's run number, mission name, no-points value, and yes-points value.
 - Select **Save Locally** to apply the changes.
 - Use `N/A` for missions that do not have a scheduled run.
 
 ![Customize Missions screenshot](screenshots/customize_missions.png)
 
-Mission IDs cannot be changed. Saved attempts keep the mission details that were active when they were recorded.
+Mission IDs cannot be changed after you imported the file. Saved attempts keep the mission details that were active when they were recorded.
 
 ## Dashboard
 
@@ -91,7 +91,7 @@ Open `results.html`.
 - Select **Download Results CSV** to export the displayed result dataset.
 ![Results Sheet screenshot](screenshots/results_sheet.png)
 
-## Data Tools
+## Import/Export Tools
 
 Open `data.html`.
 
@@ -103,5 +103,5 @@ Open `data.html`.
 
 ## Data
 
-- Data is saved in the current browser.
-- Data is not shared between browsers or devices.
+- Data is saved in the current browser cookie.
+- Data is not shared between browsers or devices, so you have to export and import it.

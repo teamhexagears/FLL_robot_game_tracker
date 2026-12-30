@@ -106,7 +106,7 @@ function renderMissions() {
     const dragHandle = document.createElement('button');
     dragHandle.type = 'button';
     dragHandle.className = 'drag-handle';
-    dragHandle.textContent = '::';
+    dragHandle.textContent = '...';
     dragHandle.draggable = true;
     dragHandle.setAttribute('aria-label', `Reorder ${mission.missionId}. Use arrow keys or drag.`);
     handleCell.appendChild(dragHandle);
