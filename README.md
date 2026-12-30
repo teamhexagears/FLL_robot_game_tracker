@@ -6,16 +6,34 @@ A browser-only FLL robot game tracker with mission tracking, saved runs, mission
 
 ## Setup for users
 
-1. Download the repository:
-   - Open the repository page on GitHub.
-   - Select **Code**.
-   - Select **Download ZIP**.
-2. Extract the downloaded ZIP file.
-3. Open the extracted folder.
-4. Double-click `index.html`.
-5. The tracker should open in your browser.
+1. Open the repository page on GitHub.
+2. Select the green **Code** button.
+3. Select **Download ZIP**.
+4. Open the downloaded ZIP file.
+5. Select **Extract All**, then choose a folder where you want to keep the app.
+6. Open the extracted folder. It will usually be named `FLL_robot_game_tracker-main`.
+7. Confirm that these files are in that folder:
+   - `index.html`
+   - `storage.js`
+   - `app.js`
+   - `styles.css`
+   - `dashboard.html`
+   - `results.html`
+   - `data.html`
+   - `customize.html`
+8. Double-click `index.html`.
+9. If Chrome shows `ERR_FILE_NOT_FOUND`, close the stale tab and reopen the file by double-clicking `index.html` inside the extracted folder again.
+10. If the page opens but shows no mission cards, press `Ctrl + Shift + R` to refresh without old cached files.
 
 You do not need to install a program or run a build step.
+
+Do not open `index.html` from inside the ZIP file. Extract the ZIP first, then open the extracted copy.
+
+If your browser cannot open the downloaded copy, open the terminal in the extracted folder and run:
+
+```powershell
+Start-Process .\index.html
+```
 
 ## Run the app
 
