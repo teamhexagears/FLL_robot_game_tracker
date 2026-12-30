@@ -56,8 +56,7 @@ Open `index.html`.
 
 Open `customize.html`.
 
-- Drag mission rows or use the row config button 
-![Config Button screenshot](screenshots/config_button.png){width=50%} to reorder missions.
+- Drag mission rows or use the row config button <img src="screenshots/config_button.png" alt="Config Button screenshot" width="50%"/> to reorder missions.
 - Edit each mission's run number, mission name, no-points value, and yes-points value.
 - Select **Save Locally** to apply the changes.
 - Use `N/A` for missions that do not have a scheduled run.
