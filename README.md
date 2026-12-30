@@ -16,11 +16,67 @@ No build step or package installation is required.
 
 ## Publish with GitHub Pages
 
-The app pages and assets are in the repository root. Push the changes to `main`, then in **Settings → Pages**, set **Source** to **GitHub Actions**. Do not select the old `frontend/` folder; it no longer exists.
+The app uses static HTML, CSS, and JavaScript files in the repository root. It does not need a build step or server.
 
-When a change is pushed to `main`, the included workflow publishes the repository root. The public URL will be:
+### One-time setup
+
+GitHub is the website that stores the project code and can publish it as a public website. You only need to do these steps once.
+
+1. Open GitHub.com and sign in. If you do not have an account, create one first.
+2. Open this repository:
+   `https://github.com/teamhexagears/FLL_robot_game_tracker`
+   - The repository is the folder containing the app files.
+   - A GitHub account with permission to change this repository is required for Settings changes.
+3. Make sure the branch near the top left says `main`.
+   - A branch is a saved version of the project.
+   - `main` is the version GitHub will publish.
+4. The Pages workflow file is already included at:
+   `.github/workflows/pages.yml`
+   - You normally do not need to edit this file.
+5. At the top of the repository page, click **Settings**.
+   - If Settings is not visible, sign in to the owner/admin account or ask the repository owner to complete this setup.
+   - GitHub does not show Settings to every account.
+6. On the Settings page, look at the left sidebar.
+7. Click **Pages**. It may be grouped under **Code and automation**.
+8. Find **Build and deployment**.
+9. Next to **Source**, select **GitHub Actions** from the menu.
+10. You do not need to select a branch or folder; the included workflow publishes the repository root.
+11. If GitHub shows **Save**, click it.
+12. Leave the Settings tab open. GitHub may need a few seconds to save the setting.
+
+### Deploy the app
+
+After the Pages source is set:
+
+1. Open the repository's **Actions** tab at the top of the repository page.
+   - Actions shows tasks GitHub runs automatically.
+2. In the left sidebar, click **Deploy FLL tracker to GitHub Pages**.
+3. If a run is already listed, click the most recent run and check whether it has a green check mark.
+4. If no run starts, or if you want to start it manually:
+   - Click **Run workflow**.
+   - In the **Branch** menu, select `main`.
+   - Click **Run workflow** again.
+5. Refresh the Actions page until the run finishes.
+   - Green check mark: the deployment worked.
+   - Red X: open the run and read the failed step.
+   - Yellow dot: GitHub is still working.
+6. Open **Settings → Pages** again.
+7. Wait for GitHub to show the site URL under the Pages heading.
+
+The public URL should be:
 
 `https://teamhexagears.github.io/FLL_robot_game_tracker/`
+
+### Troubleshooting Pages
+
+- **I cannot see Settings:** Sign in to the owner/admin account. GitHub only shows Settings to accounts with permission to change the repository.
+- **GitHub Actions is not in the Source menu:** Refresh the page and confirm you are in **Settings → Pages**, not another Settings section. If it is still missing, the account may not have permission.
+- **The page says 404:** Wait several minutes after a successful deployment, confirm Pages **Source** is **GitHub Actions**, and open the public URL exactly as shown above.
+- **The workflow fails during Configure Pages:** Repeat the one-time setup and make sure an owner/admin account selected GitHub Actions in Pages.
+- **The workflow does not appear:** Confirm `.github/workflows/pages.yml` exists on `main`, then open **Actions**. You may need to refresh the page.
+- **The site opens but styles or scripts are missing:** Wait for deployment to finish, refresh the browser, and confirm the GitHub Pages URL includes `/FLL_robot_game_tracker/` with the same capitalization.
+- **Local `file:///...` links:** Those links point to files on one computer and will not work on another device. Use the GitHub Pages URL for shared access.
+- **I need to update the public site:** Push or merge the updated code into `main`. The workflow should publish the new version automatically.
 
 ## Browser storage
 
