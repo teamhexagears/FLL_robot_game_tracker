@@ -1,6 +1,8 @@
 # FLL Robot Game Tracker
 
-A browser-only FLL robot game tracker with mission tracking, saved runs, mission customization, a performance dashboard, and CSV data tools. (see [screenshot](screenshots/app_interface.png))
+A browser-only FLL robot game tracker with mission tracking, saved runs, mission customization, a performance dashboard, and CSV data tools.
+
+![Tracker screenshot](screenshots/app_interface.png)
 
 ## Run the app
 
@@ -19,7 +21,8 @@ Open `index.html`.
 - Review the current score and completed mission count.
 - Select **Save Run Locally** when the attempt is finished.
 - Select **Reset Run** to clear the current attempt before saving.
-(see [screenshot](screenshots/app_interface.png))
+![Tracker screenshot](screenshots/app_interface.png)
+
 ## Customize Missions
 
 Open `customize.html`.
@@ -29,7 +32,8 @@ Open `customize.html`.
 - Select **Save Locally** to apply the changes.
 - Use `N/A` for missions that do not have a scheduled run.
 
-(see [screenshot](screenshots/customize_missions.png))
+![Customize Missions screenshot](screenshots/customize_missions.png)
+
 Mission IDs cannot be changed. Saved attempts keep the mission details that were active when they were recorded.
 
 ## Dashboard
@@ -38,13 +42,16 @@ Open `dashboard.html`.
 
 - Use the **Run** filter to view all attempts or one run number.
 - Review the score, timing, score-per-second, completion, and mission-performance charts.
-(see [screenshot](screenshots/dashboard1.png))
+![Dashboard overview screenshot](screenshots/dashboard1.png)
+
 - Hover over Completion by Attempt legend entries to highlight that run's line.
-(see [screenshot](screenshots/dashboard2.png))
+![Completion hover screenshot](screenshots/dashboard2.png)
+
 - Review the Run Averages table and Mission Performance table.
-(see [screenshot](screenshots/dashboard3.png))
+![Performance tables screenshot](screenshots/dashboard3.png)
+
 - Scroll to **Attempt Results Matrix** to see ✓, X, and — for each mission in each attempt.
-(see [screenshot](screenshots/dashboard4.png))
+![Attempt Results Matrix screenshot](screenshots/dashboard4.png)
 
 ## Results Sheet
 
@@ -53,7 +60,7 @@ Open `results.html`.
 - View every saved result row with the same fields used in the Results CSV export.
 - Newest attempts appear at the top.
 - Select **Download Results CSV** to export the displayed result dataset.
-(see [screenshot](screenshots/results_sheet.png))
+![Results Sheet screenshot](screenshots/results_sheet.png)
 
 ## Data Tools
 
@@ -63,7 +70,7 @@ Open `data.html`.
 - Importing replaces the missions and runs currently stored in this browser.
 - Select **Export Missions CSV** or **Export Results CSV** to download a CSV backup.
 - Export both files before clearing browser data or switching devices.
-(see [screenshot](screenshots/data_tools.png))
+![Data Tools screenshot](screenshots/data_tools.png)
 
 ## Data
 
